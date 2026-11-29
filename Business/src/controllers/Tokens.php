@@ -19,11 +19,13 @@ class Tokens {
             'sub' => $id,
             'username' => $username,
             'rol_id' => $rol_id,
+            'typ' => 'access',
         ];
             $payloadRef = [
             'iss' => 'citas-medicas-business',
             'iat' => $now,
             'sub' => $id,
+            'typ' => 'refresh',
         ];
         return [
             'token' => JWT::encode($payload, $config->key, 'HS256'),
