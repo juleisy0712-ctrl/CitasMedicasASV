@@ -1,0 +1,17 @@
+mysql/
+
+**/vendor/
+**/RestRequest/
+node_modules/
+
+ca.pem
+
+# Credenciales (no subir: usar los .example)
+.env
+**/.env
+.env.prod
+db_password.txt
+
+# Builds
+**/dist/
+**/.angular/
