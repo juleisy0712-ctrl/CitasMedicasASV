@@ -47,6 +47,12 @@ final class DataService {
              'headers' => ['Content-Type' => 'application/json']
              ]);
     }
+    public function patch(string $path, string $body): ResponseInterface {
+        return $this->client->request('PATCH', ltrim($path, '/'),
+            ['body' => $body,
+             'headers' => ['Content-Type' => 'application/json']
+             ]);
+    }
     public function delete(string $path): ResponseInterface {
         return $this->client->request('DELETE', ltrim($path, '/'));
     }

@@ -20,6 +20,7 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_password
       MYSQL_DATABASE: citas_medicas
+      TZ: America/Costa_Rica
     volumes:
       - ./db_dump:/docker-entrypoint-initdb.d:ro   # solo se ejecuta con el volumen vacío
       - mysql_data:/var/lib/mysql

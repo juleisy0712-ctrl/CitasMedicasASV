@@ -13,7 +13,8 @@ final class CitasValidatorTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->validator = new CitasValidator();
+        // Fecha de referencia fija para que RN-01 no dependa del día en que se ejecutan
+        $this->validator = new CitasValidator(new \DateTimeImmutable('2026-01-01 08:00:00'));
     }
 
     public function testAcceptsAValidAppointment(): void

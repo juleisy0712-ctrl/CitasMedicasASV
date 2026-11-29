@@ -30,9 +30,17 @@ $app->group('/api', function(RouteCollectorProxy $api) use ($soloAdmin, $todos) 
     })->add($soloAdmin);
     $api->group('/citas', function(RouteCollectorProxy $endpoint) use ($soloAdmin, $todos) {
         // La pertenencia (médico/paciente dueño) se verifica en el controlador
+        $endpoint->get('/filter/{offset}/{limit}', Citas::class . ':filter')->add($soloAdmin);
+        $endpoint->get('/mis-citas', Citas::class . ':misCitas')
+            ->add(new RoleMiddleware([Roles::MEDICO, Roles::PACIENTE]));
         $endpoint->get('/paciente/{id}', Citas::class . ':readPaciente')->add($todos);
         $endpoint->get('/medico/{id}', Citas::class . ':readMedico')->add($todos);
         $endpoint->post('', Citas::class . ':create')->add($soloAdmin);
         $endpoint->put('/{id}', Citas::class . ':update')->add($soloAdmin);
+        $endpoint->patch('/cancel/{id}', Citas::class . ':cancel')
+            ->add(new RoleMiddleware([Roles::ADMIN, Roles::PACIENTE]));
+        $endpoint->patch('/estado/{id}', Citas::class . ':updateEstado')
+            ->add(new RoleMiddleware([Roles::ADMIN, Roles::MEDICO]));
+        $endpoint->delete('/{id}', Citas::class . ':delete')->add($soloAdmin);
     });
 });
