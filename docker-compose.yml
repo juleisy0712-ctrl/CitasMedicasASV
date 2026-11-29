@@ -5,17 +5,21 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_password
       MYSQL_DATABASE: citas_medicas
+      TZ: America/Costa_Rica
     ports:
       - 3307:3306
     volumes:
       - ./db_dump:/docker-entrypoint-initdb.d
-      - ./mysql:/var/lib/mysql                   
+      - ./mysql:/var/lib/mysql
     secrets:
       - db_password
   webdatos:
     container_name: web_datos
     environment:
+      DB_HOST: db
       DB_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
     volumes:
       - ./Data/public:/var/www/html/public
       - ./Data/src:/var/www/html/src
@@ -28,6 +32,11 @@ services:
       - db
   webnegocio:
     container_name: web_negocio
+    env_file:
+      - path: ./Business/.env
+        required: false
+    environment:
+      API_DATA: http://webdatos/api
     volumes:
       - ./Business/public:/var/www/html/public
       - ./Business/src:/var/www/html/src
@@ -35,17 +44,12 @@ services:
     build:
       context: .
       dockerfile: ./Business/Dockerfile
+      args:
+        COMPOSER_DEV: "1"
     ports:
       - 9090:80
     depends_on:
       - webdatos
-  #webpresentacion:
-#    container_name: web_presentacion
- #   build:
-  #    context: ./Presentation
-   #   dockerfile: Dockerfile
-#    ports:
-      #- 4200:80
 secrets:
   db_password:
     file: ./db_password.txt
