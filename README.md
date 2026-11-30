@@ -46,6 +46,8 @@ pnpm install
 pnpm start
 ```
 
+Si ya se tiene instalado el Angular CLI de forma global, en lugar de pnpm start se puede usar ng s -o, que además abre el navegador.
+
 La aplicación queda en http://localhost:4200 y se puede entrar con el usuario admingeneral y la contraseña Admin123*.
 
 ### Pruebas
