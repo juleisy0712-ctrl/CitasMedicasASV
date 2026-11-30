@@ -1,0 +1,8 @@
+.yo {
+  margin-left: 0.35rem;
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+.mat-mdc-paginator {
+  background: transparent;
+}

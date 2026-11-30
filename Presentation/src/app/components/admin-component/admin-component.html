@@ -1,1 +1,76 @@
-<p>admin-component works!</p>
+<mat-card class="tarjeta m-4" appearance="outlined">
+<div class="p-6">
+  <mat-card-header class="tarjeta-titulo h-13 justify-center">
+    <mat-card-title class="font-extrabold! text-[1.5rem]!">Catálogo Administrativos</mat-card-title>
+  </mat-card-header>
+
+  <mat-card-content class="relative overflow-x-auto sm:rounded-lg">
+    <mat-expansion-panel [expanded]="panelFilterState()" hideToggle (opened)="panelFilterState.set(true)"
+      (closed)="onFilterClose()" class="mb-2! mt-2!">
+      <mat-expansion-panel-header>
+        <mat-panel-title> Filtrar - Click para {{ panelFilterState() ? 'cerrar' : 'abrir' }} </mat-panel-title>
+      </mat-expansion-panel-header>
+      <mat-form-field>
+        <mat-label>Nombre</mat-label>
+        <input matInput [formField]="frmFilter.nombre" (input)="onFilterChange()">
+      </mat-form-field>
+    </mat-expansion-panel>
+
+    <table mat-table [dataSource]="dataSource()" class="mat-shadow-2">
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef> id. </th>
+        <td mat-cell *matCellDef="let admin"> {{ admin.id }} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="nombre_completo">
+        <th mat-header-cell *matHeaderCellDef> Nombre Completo </th>
+        <td mat-cell *matCellDef="let admin">
+          {{ admin.nombre_completo }}
+          @if (esUsuarioActual(admin)) { <span class="yo">(usted)</span> }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="username">
+        <th mat-header-cell *matHeaderCellDef> Usuario </th>
+        <td mat-cell *matCellDef="let admin"> {{ admin.username }} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="botonera">
+        <th mat-header-cell *matHeaderCellDef style="text-align: center;">
+          <button (click)="onCreate()" class="btn-accion btn-agregar mx-auto" matTooltip="Nuevo administrativo">
+            <mat-icon class="font-bold!">add</mat-icon>
+          </button>
+        </th>
+        <td mat-cell *matCellDef="let admin">
+          <div class="flex gap-1 justify-center">
+            <button (click)="onEdit(admin)" class="btn-accion btn-editar" matTooltip="Modificar">
+              <mat-icon>edit</mat-icon></button>
+            <button (click)="onDelete(admin)" class="btn-accion btn-eliminar" [disabled]="esUsuarioActual(admin)"
+              [matTooltip]="esUsuarioActual(admin) ? 'No puede eliminarse a sí mismo' : 'Eliminar'">
+              <mat-icon>delete</mat-icon></button>
+          </div>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell p-4 text-center" [attr.colspan]="displayedColumns.length">
+          {{ srvAdministrador.administradores.isLoading() ? 'Cargando...' : 'No hay administrativos para mostrar' }}
+        </td>
+      </tr>
+    </table>
+
+    <mat-paginator [length]="total()" [pageIndex]="pageIndex()" [pageSize]="pageSize()"
+      [pageSizeOptions]="[5, 10, 20]" (page)="onPage($event)" showFirstLastButtons
+      aria-label="Seleccionar página de administrativos">
+    </mat-paginator>
+  </mat-card-content>
+</div>
+  <mat-card-footer class="flex justify-end p-3">
+    <button matFab extended (click)="toggleFilterPanel()" class="mr-2">
+      {{ panelFilterState() ? 'Ocultar filtro' : 'Filtrar' }}
+      <mat-icon>filter_list</mat-icon></button>
+    <button matFab extended (click)="onPrint()">Imprimir <mat-icon>printer</mat-icon></button>
+  </mat-card-footer>
+</mat-card>
