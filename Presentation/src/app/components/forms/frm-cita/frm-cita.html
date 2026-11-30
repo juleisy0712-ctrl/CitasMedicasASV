@@ -5,11 +5,20 @@
   <form id="frmCita" [formRoot]="frmCita" class="grid gap-4 py-2">
     <mat-form-field appearance="outline">
       <mat-label>Paciente</mat-label>
-      <mat-select [value]="objCita().paciente_id || null" (selectionChange)="elegir('paciente_id', $event.value)">
-        @for (paciente of data.pacientes; track paciente.id) {
-          <mat-option [value]="paciente.id">{{ paciente.nombre_completo }}</mat-option>
+      <input matInput placeholder="Escriba el nombre o la cédula" [matAutocomplete]="autoPaciente"
+        [value]="textoPaciente()" (input)="buscar('paciente_id', $any($event.target).value)"
+        (blur)="frmCita.paciente_id().markAsTouched()" />
+      <mat-icon matIconSuffix>search</mat-icon>
+      <mat-autocomplete #autoPaciente [displayWith]="mostrarNombre" (optionSelected)="elegir('paciente_id', $event.option.value)">
+        @for (paciente of pacientesFiltrados(); track paciente.id) {
+          <mat-option [value]="paciente">
+            {{ paciente.nombre_completo }}
+            @if (paciente.cedula) { <small class="opacity-70"> · {{ paciente.cedula }}</small> }
+          </mat-option>
+        } @empty {
+          <mat-option disabled>No hay pacientes con ese nombre</mat-option>
         }
-      </mat-select>
+      </mat-autocomplete>
       @if (frmCita.paciente_id().touched() && frmCita.paciente_id().invalid()) {
         @for (error of frmCita.paciente_id().errors(); track error.kind) {
           <mat-error>{{ error.message }}</mat-error>
@@ -19,11 +28,17 @@
 
     <mat-form-field appearance="outline">
       <mat-label>Médico</mat-label>
-      <mat-select [value]="objCita().medico_id || null" (selectionChange)="elegir('medico_id', $event.value)">
-        @for (medico of data.medicos; track medico.id) {
-          <mat-option [value]="medico.id">{{ medico.nombre_completo }}</mat-option>
+      <input matInput placeholder="Escriba el nombre del médico" [matAutocomplete]="autoMedico"
+        [value]="textoMedico()" (input)="buscar('medico_id', $any($event.target).value)"
+        (blur)="frmCita.medico_id().markAsTouched()" />
+      <mat-icon matIconSuffix>search</mat-icon>
+      <mat-autocomplete #autoMedico [displayWith]="mostrarNombre" (optionSelected)="elegir('medico_id', $event.option.value)">
+        @for (medico of medicosFiltrados(); track medico.id) {
+          <mat-option [value]="medico">{{ medico.nombre_completo }}</mat-option>
+        } @empty {
+          <mat-option disabled>No hay médicos con ese nombre</mat-option>
         }
-      </mat-select>
+      </mat-autocomplete>
       @if (frmCita.medico_id().touched() && frmCita.medico_id().invalid()) {
         @for (error of frmCita.medico_id().errors(); track error.kind) {
           <mat-error>{{ error.message }}</mat-error>

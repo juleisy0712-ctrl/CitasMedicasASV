@@ -51,7 +51,7 @@ class Citas
 
         $total = (clone $query)->count('citas.id');
         $citas = $query
-            ->orderBy('citas.fecha_hora', 'desc')
+            ->orderBy('citas.fecha_hora') // la más cercana primero
             ->offset($offset)
             ->limit($limit)
             ->get()

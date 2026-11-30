@@ -66,8 +66,14 @@ export class CitaService {
     this.verMisCitas.set(true);
   }
 
+  // La primera vez las carga y después las refresca, por si se agregó un paciente o médico
   cargarListas(): void {
-    this.cargarOpciones.set(true);
+    if (this.cargarOpciones()) {
+      this.medicos.reload();
+      this.pacientes.reload();
+    } else {
+      this.cargarOpciones.set(true);
+    }
   }
 
   // Refresca la tabla sin recargar la página

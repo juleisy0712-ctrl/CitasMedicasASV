@@ -30,6 +30,7 @@ export interface FiltroCitas {
 export interface OpcionPersona {
   id: number;
   nombre_completo: string;
+  cedula?: string;
 }
 
 // Completada se muestra como Atendido
