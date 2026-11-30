@@ -28,6 +28,13 @@ $app->group('/api', function(RouteCollectorProxy $api) use ($soloAdmin, $todos) 
         $endpoint->put('/{id}', Paciente::class . ':update');
         $endpoint->delete('/{id}', Paciente::class . ':delete');
     })->add($soloAdmin);
+    $api->group('/administradores', function(RouteCollectorProxy $endpoint) {
+        $endpoint->get('[/{id}]', Administrador::class . ':read');
+        $endpoint->get('/filter/{offset}/{limit}', Administrador::class . ':filter');
+        $endpoint->post('', Administrador::class . ':create');
+        $endpoint->put('/{id}', Administrador::class . ':update');
+        $endpoint->delete('/{id}', Administrador::class . ':delete');
+    })->add($soloAdmin);
     $api->group('/citas', function(RouteCollectorProxy $endpoint) use ($soloAdmin, $todos) {
         // La pertenencia (médico/paciente dueño) se verifica en el controlador
         $endpoint->get('/filter/{offset}/{limit}', Citas::class . ':filter')->add($soloAdmin);

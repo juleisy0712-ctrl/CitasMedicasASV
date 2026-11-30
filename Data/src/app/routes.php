@@ -48,6 +48,13 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->patch('/estado/{id:[0-9]+}', Citas::class . ':updateEstado'); //actualizar estado de la cita
         $endpoint->delete('/{id:[0-9]+}', Citas::class . ':delete');
     });
+    $api->group('/administradores', function(RouteCollectorProxy $endpoint) {
+        $endpoint->get('[/{id:[0-9]+}]', Administrador::class . ':read');
+        $endpoint->get('/filter/{offset}/{limit}', Administrador::class . ':filter');
+        $endpoint->post('', Administrador::class . ':create');
+        $endpoint->put('/{id:[0-9]+}', Administrador::class . ':update');
+        $endpoint->delete('/{id:[0-9]+}', Administrador::class . ':delete');
+    });
     $api->group('/usuarios', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('/perfil/{id:[0-9]+}', Usuario::class . ':perfil');
     });
