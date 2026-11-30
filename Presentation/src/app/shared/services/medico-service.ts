@@ -18,6 +18,11 @@ interface RespuestaMedico {
   data: MedicoModel | null;
 }
 
+export interface Especialidad {
+  id: number;
+  nombre: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class MedicoService {
   private readonly parametros = signal<ParametrosMedico | null>(null);
@@ -35,6 +40,9 @@ export class MedicoService {
       params: parametros,
     };
   });
+
+  // Lista de especialidades para el desplegable del formulario
+  readonly especialidades = httpResource<{ data: Especialidad[] }>(() => `${_SERVIDOR}/especialidades`);
 
   readonly medicoPorId = httpResource<RespuestaMedico>(() => {
     const id = this.medicoId();

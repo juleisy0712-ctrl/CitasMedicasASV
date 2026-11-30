@@ -28,6 +28,7 @@ $app->group('/api', function(RouteCollectorProxy $api) use ($soloAdmin, $todos) 
         $endpoint->put('/{id}', Paciente::class . ':update');
         $endpoint->delete('/{id}', Paciente::class . ':delete');
     })->add($soloAdmin);
+    $api->get('/especialidades', Especialidad::class . ':read')->add($soloAdmin);
     $api->group('/administradores', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('[/{id}]', Administrador::class . ':read');
         $endpoint->get('/filter/{offset}/{limit}', Administrador::class . ':filter');

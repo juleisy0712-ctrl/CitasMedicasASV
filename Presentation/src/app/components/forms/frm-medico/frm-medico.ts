@@ -4,6 +4,8 @@ import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angu
 import { MatDividerModule } from '@angular/material/divider';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MedicoService } from '../../../shared/services/medico-service';
 import { MedicoCreateInput, MedicoModel } from '../../../shared/models/medico-model';
 import { form, FormField, FormRoot, maxLength, minLength, required, RootFieldContext, SchemaPath, validate } from '@angular/forms/signals';
 
@@ -29,7 +31,7 @@ interface MedicoDialogData {
 
 @Component({
   imports: [
-    MatDialogModule, MatDividerModule, MatButtonModule, MatFormFieldModule, MatInputModule,
+    MatDialogModule, MatDividerModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule,
     FormRoot, FormField
 ],
   selector: 'app-frm-medico',
@@ -43,6 +45,7 @@ export class FrmMedico implements OnInit {
   private readonly dialog = inject(MatDialog);
   private readonly data = inject<MedicoDialogData>(MAT_DIALOG_DATA);
   readonly isEditing = this.data.data !== undefined;
+  readonly srvMedico = inject(MedicoService);
 
   objMedico = signal<MedicoCreateInput>({
     especialidad_id: 0,
@@ -54,13 +57,13 @@ export class FrmMedico implements OnInit {
   });
 
   frmMedico = form(this.objMedico, (s) => {
-    required(s.especialidad_id, {message: "Especialidad es requerida"});
+    required(s.especialidad_id, {message: "Debe elegir una especialidad"});
     validate(s.especialidad_id, (context: RootFieldContext<number>): { kind: string; message: string } | null => {
       const value = context.value();
       //validar si el valor o su representación númerica es un entero
       const numericValue = Number(value); 
       if (isNaN(numericValue) || !Number.isInteger(numericValue) ||  numericValue <= 0) {
-        return { kind: 'invalid', message: 'Especialidad inválida' };
+        return { kind: 'invalid', message: 'Debe elegir una especialidad' };
       }
       return null;
     });
@@ -98,6 +101,12 @@ export class FrmMedico implements OnInit {
       }
     }
   });
+
+  // Paso la especialidad elegida en el desplegable al formulario
+  elegirEspecialidad(id: number): void {
+    this.frmMedico.especialidad_id().value.set(id);
+    this.frmMedico.especialidad_id().markAsTouched();
+  }
 
   ngOnInit() : void {
     this.titulo = this.data.title;
