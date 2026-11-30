@@ -21,7 +21,7 @@ class Medico {
 
         if (isset($args['id'])) {
             $medicos = MedicoModel::query()
-                ->select(['medicos.id', 'especialidad_id', 'especialidades.nombre as nombre_especialidad', 'nombre_completo', 'licencia', 'telefono'])
+                ->select(['medicos.id', 'medicos.usuario_id', 'especialidad_id', 'especialidades.nombre as nombre_especialidad', 'nombre_completo', 'licencia', 'telefono'])
                 ->join('especialidades', 'medicos.especialidad_id', '=', 'especialidades.id')
                 ->find($args['id']);
 
@@ -29,7 +29,7 @@ class Medico {
         }
 
         $medicos = MedicoModel::query()
-            ->select(['id', 'especialidad_id', 'nombre_completo', 'licencia', 'telefono'])
+            ->select(['id', 'usuario_id', 'especialidad_id', 'nombre_completo', 'licencia', 'telefono'])
             ->get()
             ->toArray();
         return $this->json($response, ['data' => $medicos], 200);
@@ -47,13 +47,14 @@ class Medico {
                 422);
         }
         $params = $request->getQueryParams();
-        $name = trim ((string) ($params['nombre'] ?? $params['nombre_completo']));
-        $license = trim ((string) ($params['licencia'] ?? $params['cedula']));
+        $name = trim ((string) ($params['nombre'] ?? $params['nombre_completo'] ?? ''));
+        $license = trim ((string) ($params['licencia'] ?? $params['cedula'] ?? ''));
         $speciality = trim ((string) ($params['especialidad'] ?? null));
 
         $query = MedicoModel::query()
             ->select([
                 'medicos.id',
+                'medicos.usuario_id',
                 'medicos.nombre_completo',
                 'medicos.especialidad_id',
                 'especialidades.nombre as especialidad_nombre',

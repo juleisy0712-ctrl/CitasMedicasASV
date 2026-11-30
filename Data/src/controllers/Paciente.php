@@ -17,9 +17,7 @@ class Paciente {
     public function read(Request $request, Response $response, array $args): Response {
         $this->container->get('eloquent');
         if (isset($args['id'])) {
-            $paciente = PacienteModel::query()
-                ->select(['id', 'cedula', 'nombre_completo', 'fecha_nacimiento', 'telefono'])
-                ->find($args['id']);
+            $paciente = $this->consultaBase()->where('pacientes.id', (int) $args['id'])->first();
             if ($paciente === null) {
                 return $this->json($response, ['error' => 'Paciente no encontrado.'], 404);
             }
@@ -27,8 +25,8 @@ class Paciente {
             return $this->json($response, ['data' => $paciente->toArray()], 200);
         }
 
-        $pacientes = PacienteModel::query()
-            ->select(['id', 'cedula', 'nombre_completo', 'fecha_nacimiento', 'telefono'])
+        $pacientes = $this->consultaBase()
+            ->orderBy('pacientes.nombre_completo')
             ->get()
             ->toArray();
         return $this->json($response, ['data' => $pacientes], 200);
@@ -50,14 +48,7 @@ class Paciente {
         $cedula = trim((string) ($params['cedula'] ?? ''));
         $name = trim((string) ($params['nombre'] ?? $params['nombre_completo'] ?? ''));
 
-        $query = PacienteModel::query()
-            ->select([
-                'pacientes.id',
-                'pacientes.cedula',
-                'pacientes.nombre_completo',
-                'pacientes.fecha_nacimiento',
-                'pacientes.telefono',
-            ]);
+        $query = $this->consultaBase();
         if ($name !== '') {
             $query->where('pacientes.nombre_completo', 'like', "%{$name}%");
         }
@@ -132,7 +123,7 @@ class Paciente {
                         ->value('id');
 
                     if ($roleId === null) {
-                        throw new RuntimeException('El rol Paciente no está configurado.');
+                        throw new \RuntimeException('El rol Paciente no está configurado.');
                     }
                     $user = User::create([
                         'username' => $username,
@@ -160,7 +151,8 @@ class Paciente {
             }
             throw $exception;
         }
-        return $this->json($response, ['data' => $paciente->toArray()], 201);
+        $creado = $this->consultaBase()->where('pacientes.id', $paciente->id)->first();
+        return $this->json($response, ['data' => $creado->toArray()], 201);
     }
 
     public function update(Request $request, Response $response, array $args): Response {
@@ -200,9 +192,25 @@ class Paciente {
                 $paciente->fecha_nacimiento = $birth_date;
             }
 
-            $paciente->save();
+            if (isset($data['cedula'])) {
+                $cedula = trim((string) $data['cedula']);
+                if ($cedula === '' || mb_strlen($cedula) > 20) {
+                    return $this->json($response, ['error' => 'Cédula inválida.'], 422);
+                }
+                $paciente->cedula = $cedula;
+            }
 
-            return $this->json($response, ['data' => $paciente->toArray()], 200);
+            try {
+                $paciente->save();
+            } catch (QueryException $exception) {
+                if ((int) ($exception->errorInfo[1] ?? 0) === 1062) {
+                    return $this->json($response, ['error' => 'La cédula ya está registrada.'], 409);
+                }
+                throw $exception;
+            }
+
+            $actualizado = $this->consultaBase()->where('pacientes.id', $paciente->id)->first();
+            return $this->json($response, ['data' => $actualizado->toArray()], 200);
         }
     }
     public function delete(Request $request, Response $response, array $args): Response {
@@ -215,13 +223,14 @@ class Paciente {
                 return $this->json($response, ['error' => 'Paciente no encontrado.'], 404);
             }
 
-            // Verificar si el paciente tiene citas asignadas
-            $citasCount = $eloquent->table('citas')
-                ->where('paciente_id', $paciente->id)
-                ->count();
-
-            if ($citasCount > 0) {
-                return $this->json($response, ['error' => 'No se puede eliminar el paciente porque tiene citas asignadas.'], 409);
+            // RF-04 CA-5: no se elimina un paciente con citas Programadas
+            $citas = $eloquent->table('citas')->where('paciente_id', $paciente->id);
+            if ((clone $citas)->where('estado', 'Programada')->exists()) {
+                return $this->json($response, ['error' => 'No se puede eliminar el paciente porque tiene citas programadas.'], 409);
+            }
+            // Las citas Completadas/Canceladas son historial y se conservan
+            if ($citas->exists()) {
+                return $this->json($response, ['error' => 'No se puede eliminar el paciente porque tiene historial de citas.'], 409);
             }
 
             $eloquent->connection()->transaction(static function () use ($paciente): void {
@@ -243,6 +252,21 @@ class Paciente {
             return $this->json($response, ['message' => 'Paciente y usuario eliminados exitosamente.'], 200);
         }
     }
+    /** Pacientes con su usuario_id y username (nunca la contraseña). */
+    private function consultaBase() {
+        return PacienteModel::query()
+            ->select([
+                'pacientes.id',
+                'pacientes.usuario_id',
+                'usuarios.username',
+                'pacientes.cedula',
+                'pacientes.nombre_completo',
+                'pacientes.fecha_nacimiento',
+                'pacientes.telefono',
+            ])
+            ->leftJoin('usuarios', 'pacientes.usuario_id', '=', 'usuarios.id');
+    }
+
     private function json(Response $response, array $payload, int $status): Response {
         $response->getBody()->write(json_encode(
             $payload,

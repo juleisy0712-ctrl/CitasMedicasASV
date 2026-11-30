@@ -23,8 +23,8 @@ final class PacienteValidator {
                 'mensaje' => 'El nombre completo es obligatorio y debe tener entre 11 y 150 caracteres, solo letras y espacios.',
             ],
             'fecha_nacimiento' => [
-                'regla' => v::date()->notBlank(),
-                'mensaje' => 'La fecha de nacimiento es obligatoria y debe tener un formato válido.',
+                'regla' => v::date('Y-m-d')->notBlank(),
+                'mensaje' => 'La fecha de nacimiento es obligatoria, con formato Y-m-d y no puede ser futura.',
             ],
             'username' => [
                 'regla' => v::stringType()
@@ -59,11 +59,48 @@ final class PacienteValidator {
             if ($campo === 'telefono' && ($valor === null || $valor === "")) {
                 continue; // Permitir que el campo teléfono sea opcional
             }
-            if ($regla->validate($valor)->hasFailed()) {
+            if ($regla->validate($valor)->hasFailed() || ($campo === 'fecha_nacimiento' && $this->esFutura($valor))) {
                 $errores[$campo] = $mensaje;
             }
         }
 
         return $errores;
+    }
+
+    /**
+     * Modificación: solo cédula, nombre, fecha de nacimiento y teléfono (al menos uno).
+     * El usuario y la contraseña no se cambian aquí.
+     */
+    public function validateUpdate(array $data): array {
+        $permitidos = ['cedula', 'nombre_completo', 'fecha_nacimiento', 'telefono'];
+        $errores = [];
+
+        foreach (array_diff(array_keys($data), $permitidos) as $campo) {
+            $errores[$campo] = 'Este campo no se puede actualizar en un paciente.';
+        }
+        if (array_intersect(array_keys($data), $permitidos) === []) {
+            $errores['body'] = 'Debe indicar al menos un campo válido para actualizar.';
+        }
+
+        $reglas = $this->reglas();
+        foreach ($permitidos as $campo) {
+            if (!array_key_exists($campo, $data)) {
+                continue;
+            }
+            $valor = $data[$campo];
+            if ($campo === 'telefono' && ($valor === null || $valor === '')) {
+                continue;
+            }
+            if ($reglas[$campo]['regla']->validate($valor)->hasFailed()
+                || ($campo === 'fecha_nacimiento' && $this->esFutura($valor))) {
+                $errores[$campo] = $reglas[$campo]['mensaje'];
+            }
+        }
+
+        return $errores;
+    }
+
+    private function esFutura(mixed $valor): bool {
+        return is_string($valor) && $valor > date('Y-m-d');
     }
 }
