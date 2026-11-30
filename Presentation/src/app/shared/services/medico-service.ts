@@ -58,6 +58,10 @@ export class MedicoService {
     this.medicoId.set(id);
   }
 
+ eliminar(id: number) {
+    return this.http.delete<any>(`${_SERVIDOR}/medicos/${id}`);
+  }
+
  guardar(datos: MedicoCreateInput, id?: number) {
     if (id !== undefined) { //Modificando el cliente
       return this.http.put<any>(`${_SERVIDOR}/medicos/${id}`, datos);

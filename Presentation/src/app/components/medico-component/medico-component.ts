@@ -9,6 +9,7 @@ import { FrmMedico } from '../forms/frm-medico/frm-medico';
 import { MatDialogModule, MatDialog } from '@angular/material/dialog';
 import { DialogoGeneral } from '../forms/dialogo-general/dialogo-general';
 import { FrmResetPassword } from '../forms/frm-reset-password/frm-reset-password';
+import { mensajeError } from '../../shared/helpers/mensaje-error';
 import { PrintService } from '../../shared/services/print.service';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -153,13 +154,46 @@ export class MedicoComponent implements OnInit {
 
     this.srvMedico.buscarPorId(id);
   }
-  onInfo(medico: number) {
-
-    console.log('Ver cliente:', medico);
+  // Muestro los datos del médico de la fila
+  onInfo(medico: MedicoModel) {
+    this.dialog.open(DialogoGeneral, {
+      width: '30rem',
+      data: {
+        icono: 'stethoscope',
+        titulo: medico.nombre_completo,
+        lineas: [
+          { etiqueta: 'Especialidad', valor: medico.especialidad_nombre ?? '-' },
+          { etiqueta: 'Licencia', valor: medico.licencia },
+          { etiqueta: 'Teléfono', valor: medico.telefono || 'No registrado' },
+        ],
+        textoAceptar: ' Cerrar '
+      }
+    });
   }
-  onDelete(medico: number) {
-    // Implementar la lógica para eliminar el cliente
-    console.log('Eliminar cliente:', medico);
+  // Pido confirmación y elimino; si tiene citas Business responde 409 y muestro el mensaje
+  onDelete(medico: MedicoModel) {
+    this.dialog.open(DialogoGeneral, {
+      width: '30vw',
+      minWidth: '18rem',
+      maxWidth: '24rem',
+      data: {
+        icono: 'help',
+        texto: `¿Desea eliminar a ${medico.nombre_completo}? También se eliminará su usuario.`,
+        textoAceptar: ' Sí, eliminar ',
+        textoCancelar: ' No '
+      }
+    }).afterClosed().subscribe((aceptado) => {
+      if (aceptado !== true) {
+        return;
+      }
+      this.srvMedico.eliminar(medico.id!).subscribe({
+        next: () => {
+          this.resetearFiltro();
+          this.alertar('check', 'Médico eliminado', ' Aceptar ');
+        },
+        error: (error) => this.alertar('error', mensajeError(error, 'No se pudo eliminar el médico'), ' Aceptar '),
+      });
+    });
   }
   // El admin le pone una contraseña temporal
   onResetPassw(usuarioId: number | undefined, nombre: string): void {
