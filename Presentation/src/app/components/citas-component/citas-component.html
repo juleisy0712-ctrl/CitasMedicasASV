@@ -59,6 +59,22 @@
       </mat-expansion-panel>
     }
 
+    @if (!esAdmin()) {
+      <mat-tab-group mat-stretch-tabs="false" class="mt-3 mb-2" animationDuration="0ms"
+        [selectedIndex]="vista() === 'proximas' ? 0 : 1" (selectedIndexChange)="onVista($event)">
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon class="mr-2">event_upcoming</mat-icon> Próximas ({{ proximas().length }})
+          </ng-template>
+        </mat-tab>
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon class="mr-2">history</mat-icon> Historial ({{ historial().length }})
+          </ng-template>
+        </mat-tab>
+      </mat-tab-group>
+    }
+
     <table mat-table [dataSource]="dataSource()" class="mat-shadow-2">
       <ng-container matColumnDef="id">
         <th mat-header-cell *matHeaderCellDef> id. </th>
@@ -138,7 +154,7 @@
       <tr mat-row *matRowDef="let row; columns: displayedColumns();"></tr>
       <tr class="mat-row" *matNoDataRow>
         <td class="mat-cell p-4 text-center" [attr.colspan]="displayedColumns().length">
-          {{ cargando() ? 'Cargando...' : 'No hay citas para mostrar' }}
+          {{ cargando() ? 'Cargando...' : (esAdmin() ? 'No hay citas para mostrar' : vista() === 'proximas' ? 'No tiene citas próximas' : 'Aún no tiene citas en su historial') }}
         </td>
       </tr>
     </table>

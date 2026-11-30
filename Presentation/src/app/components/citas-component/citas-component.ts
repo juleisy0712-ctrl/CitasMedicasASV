@@ -13,6 +13,7 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatTabsModule } from '@angular/material/tabs';
 import { Observable } from 'rxjs';
 import { CitaService } from '../../shared/services/cita-service';
 import { AuthService } from '../../shared/services/auth.service';
@@ -26,7 +27,7 @@ import { FrmCita } from '../forms/frm-cita/frm-cita';
 @Component({
   imports: [MatCardModule, MatButtonModule, MatIconModule, MatTableModule, MatDialogModule,
     MatExpansionModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatPaginatorModule,
-    MatTooltipModule, MatDatepickerModule, DatePipe],
+    MatTooltipModule, MatDatepickerModule, MatTabsModule, DatePipe],
   // Calendario en español con formato dd/mm/aaaa
   providers: [provideNativeDateAdapter(), { provide: MAT_DATE_LOCALE, useValue: 'es-CR' }],
   selector: 'app-citas-component',
@@ -68,20 +69,44 @@ export class CitasComponent implements OnInit {
   protected readonly panelFilterState = signal(false);
   protected readonly filtro = signal<FiltroCitas>({ estado: '', medico_id: '', paciente_id: '', desde: '', hasta: '' });
 
+  // ---- Pestañas Próximas / Historial (Médico y Paciente) --------------------
+  protected readonly vista = signal<'proximas' | 'historial'>('proximas');
+
+  private readonly misCitas = computed(() => this.srvCita.misCitas.value()?.data ?? []);
+
+  /** Próximas: Programadas, de la más cercana a la más lejana. */
+  protected readonly proximas = computed(() =>
+    this.misCitas()
+      .filter((c) => c.estado === 'Programada')
+      .sort((a, b) => a.fecha_hora.localeCompare(b.fecha_hora)));
+
+  /** Historial: Atendidas y Canceladas, de la más reciente a la más antigua. */
+  protected readonly historial = computed(() =>
+    this.misCitas()
+      .filter((c) => c.estado !== 'Programada')
+      .sort((a, b) => b.fecha_hora.localeCompare(a.fecha_hora)));
+
+  private readonly citasDeLaVista = computed(() =>
+    this.vista() === 'proximas' ? this.proximas() : this.historial());
+
+  onVista(indice: number): void {
+    this.vista.set(indice === 0 ? 'proximas' : 'historial');
+    this.pageIndex.set(0);
+  }
+
   /** Filas de la página actual. Admin: paginado en el servidor; Médico/Paciente: en el cliente. */
   protected readonly dataSource = computed<CitaModel[]>(() => {
     if (this.esAdmin()) {
       return this.srvCita.citas.value()?.data ?? [];
     }
-    const todas = this.srvCita.misCitas.value()?.data ?? [];
     const inicio = this.pageIndex() * this.pageSize();
-    return todas.slice(inicio, inicio + this.pageSize());
+    return this.citasDeLaVista().slice(inicio, inicio + this.pageSize());
   });
 
   protected readonly total = computed(() =>
     this.esAdmin()
       ? this.srvCita.citas.value()?.pagination?.total ?? 0
-      : this.srvCita.misCitas.value()?.data.length ?? 0);
+      : this.citasDeLaVista().length);
 
   protected readonly cargando = computed(() =>
     this.esAdmin() ? this.srvCita.citas.isLoading() : this.srvCita.misCitas.isLoading());
