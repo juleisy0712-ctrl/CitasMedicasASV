@@ -17,6 +17,7 @@ import { PacienteCreateInput, PacienteModel, PacienteUpdateInput } from '../../s
 import { mensajeError } from '../../shared/helpers/mensaje-error';
 import { DialogoGeneral } from '../forms/dialogo-general/dialogo-general';
 import { FrmPaciente } from '../forms/frm-paciente/frm-paciente';
+import { FrmResetPassword } from '../forms/frm-reset-password/frm-reset-password';
 
 type FilterForm = {
   nombre: string;
@@ -186,6 +187,28 @@ export class PacienteComponent implements OnInit {
         ],
         textoAceptar: ' Cerrar ',
       },
+    });
+  }
+
+  /** RF-05 CA-5: el Admin asigna una contraseña temporal. */
+  onResetPassw(usuarioId: number | undefined, nombre: string): void {
+    if (!usuarioId) {
+      return;
+    }
+    this.dialog.open(FrmResetPassword, {
+      width: '50vw',
+      maxWidth: '30rem',
+      data: { usuario_id: usuarioId, nombre },
+      disableClose: true,
+    }).afterClosed().subscribe((reseteada) => {
+      if (reseteada === true) {
+        this.dialog.open(DialogoGeneral, {
+          width: '30vw',
+          minWidth: '18rem',
+          maxWidth: '24rem',
+          data: { icono: 'check', texto: `Se asignó la contraseña temporal a ${nombre}.`, textoAceptar: ' Aceptar ' },
+        });
+      }
     });
   }
 

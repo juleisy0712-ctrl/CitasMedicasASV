@@ -33,6 +33,11 @@ export const routes: Routes = [
         loadComponent: () => import('./components/admin-component/admin-component')
         .then(m => m.AdminComponent)
     },
+    { path: 'changePassw',
+        canActivate: [authGuard], data: {roles: [Roles.Admin, Roles.Medico, Roles.Paciente]},  //Todos (RF-05)
+        loadComponent: () => import('./components/forms/frm-cambiar-password/frm-cambiar-password')
+        .then(m => m.FrmCambiarPassword)
+    },
     { path: 'error403', loadComponent: () => import ('./components/error403-component/error403-component')
         .then(m => m.Error403Component)
     },

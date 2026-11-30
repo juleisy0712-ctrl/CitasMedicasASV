@@ -8,6 +8,7 @@ import { MedicoCreateInput, MedicoModel } from '../../shared/models/medico-model
 import { FrmMedico } from '../forms/frm-medico/frm-medico';
 import { MatDialogModule, MatDialog } from '@angular/material/dialog';
 import { DialogoGeneral } from '../forms/dialogo-general/dialogo-general';
+import { FrmResetPassword } from '../forms/frm-reset-password/frm-reset-password';
 import { PrintService } from '../../shared/services/print.service';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -160,9 +161,26 @@ export class MedicoComponent implements OnInit {
     // Implementar la lógica para eliminar el cliente
     console.log('Eliminar cliente:', medico);
   }
-  onResetPassw(medico: number) {
-    // Implementar la lógica para restablecer la contraseña del cliente
-    console.log('Restablecer contraseña del cliente:', medico);
+  /** RF-05 CA-5: el Admin asigna una contraseña temporal. */
+  onResetPassw(usuarioId: number | undefined, nombre: string): void {
+    if (!usuarioId) {
+      return;
+    }
+    this.dialog.open(FrmResetPassword, {
+      width: '50vw',
+      maxWidth: '30rem',
+      data: { usuario_id: usuarioId, nombre },
+      disableClose: true,
+    }).afterClosed().subscribe((reseteada) => {
+      if (reseteada === true) {
+        this.dialog.open(DialogoGeneral, {
+          width: '30vw',
+          minWidth: '18rem',
+          maxWidth: '24rem',
+          data: { icono: 'check', texto: `Se asignó la contraseña temporal a ${nombre}.`, textoAceptar: ' Aceptar ' },
+        });
+      }
+    });
   }
   onPrint(): void {
     const columnas = ['Id', 'Nombre', 'Especialidad', 'Licencia', 'Teléfono'];

@@ -48,6 +48,10 @@
             <button (click)="onDelete(admin)" class="btn-accion btn-eliminar" [disabled]="esUsuarioActual(admin)"
               [matTooltip]="esUsuarioActual(admin) ? 'No puede eliminarse a sí mismo' : 'Eliminar'">
               <mat-icon>delete</mat-icon></button>
+            <button (click)="onResetPassw(admin.usuario_id, admin.nombre_completo)" class="btn-accion btn-clave"
+              [disabled]="esUsuarioActual(admin)"
+              [matTooltip]="esUsuarioActual(admin) ? 'Use Cambiar contraseña en su menú' : 'Resetear contraseña'">
+              <mat-icon>key</mat-icon></button>
           </div>
         </td>
       </ng-container>

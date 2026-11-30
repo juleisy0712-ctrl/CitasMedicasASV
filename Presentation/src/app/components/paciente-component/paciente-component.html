@@ -62,6 +62,9 @@
               <mat-icon>edit</mat-icon></button>
             <button (click)="onDelete(paciente)" class="btn-accion btn-eliminar" matTooltip="Eliminar">
               <mat-icon>delete</mat-icon></button>
+            <button (click)="onResetPassw(paciente.usuario_id, paciente.nombre_completo)" class="btn-accion btn-clave"
+              matTooltip="Resetear contraseña">
+              <mat-icon>key</mat-icon></button>
           </div>
         </td>
       </ng-container>
