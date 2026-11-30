@@ -1,3 +1,88 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
+
+/* ==========================================================================
+   Paleta pastel de CitasMedicas: rosa, lila y verde.
+   El texto usa un ciruela oscuro para mantener buen contraste sobre los
+   fondos pastel.
+   ========================================================================== */
+:root {
+  --rosa-50: #fdf2f6;
+  --rosa-100: #fbe3ec;
+  --rosa-200: #f7cad8;
+  --rosa-400: #e889a8;
+  --rosa-700: #a3416a;
+
+  --lila-50: #f6f0fb;
+  --lila-100: #ede3f7;
+  --lila-200: #dcc9ef;
+  --lila-400: #b39ddb;
+  --lila-700: #6e4f99;
+
+  --verde-50: #eff9f4;
+  --verde-100: #ddf3e8;
+  --verde-200: #bde8d3;
+  --verde-400: #7fcaa6;
+  --verde-800: #2f6b52;
+
+  --texto: #3f2e4d;
+  --texto-suave: #6b5a78;
+}
+
+body {
+  color: var(--texto) !important;
+  background: linear-gradient(135deg, var(--lila-50) 0%, var(--rosa-50) 50%, var(--verde-50) 100%) fixed !important;
+}
+
+/* --- Tarjetas de catálogo ------------------------------------------------ */
+.tarjeta {
+  background: #ffffffd9;
+  border: 2px solid var(--lila-200);
+  border-radius: 1rem;
+  box-shadow: 0 6px 20px rgba(110, 79, 153, 0.12);
+}
+.tarjeta-titulo {
+  background: linear-gradient(90deg, var(--rosa-200), var(--lila-200));
+  color: var(--texto);
+  border-radius: 0.75rem;
+}
+
+/* --- Botones de acción --------------------------------------------------- */
+.btn-accion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.6rem;
+  padding: 0.25rem 0.5rem;
+  color: var(--texto);
+  cursor: pointer;
+  transition: filter 0.15s, transform 0.15s;
+}
+.btn-accion:hover { filter: brightness(0.94); transform: translateY(-1px); }
+.btn-accion:focus-visible { outline: 3px solid var(--lila-400); outline-offset: 2px; }
+.btn-accion:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.btn-agregar  { background: var(--lila-700); color: #fff; padding: 0.15rem 2.5rem; }
+.btn-info     { background: var(--lila-200); }
+.btn-editar   { background: var(--verde-200); color: var(--verde-800); }
+.btn-eliminar { background: var(--rosa-200); color: var(--rosa-700); }
+.btn-clave    { background: var(--verde-100); color: var(--verde-800); }
+
+/* --- Tablas Material ----------------------------------------------------- */
+.mat-mdc-table {
+  background: transparent !important;
+}
+.mat-mdc-header-row {
+  background: var(--lila-100) !important;
+}
+.mat-mdc-header-cell {
+  color: var(--texto) !important;
+  font-weight: 600 !important;
+}
+.mat-mdc-row:nth-child(even) {
+  background: var(--rosa-50);
+}
+.mat-mdc-row:hover {
+  background: var(--verde-50);
+}

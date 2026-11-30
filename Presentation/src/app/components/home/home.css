@@ -1,0 +1,27 @@
+.bienvenida {
+  max-width: 34rem;
+}
+.icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 5rem;
+  height: 5rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--rosa-200), var(--lila-200), var(--verde-200));
+  color: var(--lila-700);
+}
+.icono mat-icon {
+  transform: scale(1.8);
+}
+.subtitulo {
+  color: var(--texto-suave);
+}
+.punto {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+}
+.rosa { background: var(--rosa-400); }
+.lila { background: var(--lila-400); }
+.verde { background: var(--verde-400); }

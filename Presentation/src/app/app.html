@@ -5,6 +5,9 @@
                  [disabled]="!authService.sesionActiva()">
                 <mat-icon>menu</mat-icon>
         </button>
+        <span class="titulo-app flex items-center gap-2">
+            <mat-icon>favorite</mat-icon> Citas Médicas
+        </span>
         <div class="me-4 flex">
             <button mat-icon-button [matMenuTriggerFor]="menu" #menuTrigger class="botonMenu">
                 <mat-icon>person</mat-icon>
@@ -25,14 +28,16 @@
         >
             
             <mat-nav-list>
-                <!--mat-list-item class="bg-amber-300! rounded-sm!">{{authService.userActualS().nombre}}</mat-list-item-->
-                <mat-list-item class="bg-amber-300! rounded-sm!">persona</mat-list-item>
-                <hr>
+                <div class="usuario">
+                    <div class="usuario-nombre">{{authService.userActualS().username}}</div>
+                    <div class="usuario-rol">{{nombreRol()}}</div>
+                </div>
                 
                 @for(item of menuItems(); track item.label) {
                     <!--mat-list-item [hidden]="!item.rol.includes(this.authService.userActualS().rol)"-->
-                    <mat-list-item >
-                        <a href="" [routerLink]="item.route" (click)="isMobile() && sidenav.close()">
+                    <mat-list-item [routerLink]="item.route" routerLinkActive="activo"
+                        (click)="isMobile() && sidenav.close()">
+                        <a class="enlace-menu">
                             <mat-icon>{{item.icon}}</mat-icon>
                             {{item.label}}
                         </a>

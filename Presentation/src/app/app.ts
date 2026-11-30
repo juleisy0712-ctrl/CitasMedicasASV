@@ -1,4 +1,4 @@
-import { Component, HostListener, signal, inject } from '@angular/core';
+import { Component, HostListener, computed, signal, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { map } from 'rxjs';
@@ -44,6 +44,10 @@ export class App {
       .observe([Breakpoints.XSmall, Breakpoints.Small])
       .pipe(map(result => result.matches)),
     { initialValue: false }
+  );
+  // Nombre del rol del usuario autenticado (se muestra en el menú lateral)
+  protected readonly nombreRol = computed(() =>
+    ({1: 'Administrador', 2: 'Médico', 3: 'Paciente'} as Record<number, string>)[this.authService.userActualS().rol_id] ?? ''
   );
   menuItems = signal<MenuItem[]>([
     {label: 'Inicio', icon: 'home', route:'home', rol :[0, 1 , 2, 3]},

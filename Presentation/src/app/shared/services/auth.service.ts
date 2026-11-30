@@ -18,7 +18,7 @@ export class AuthService {
   private http = inject(HttpClient);
   private readonly srvTokens = inject(TokenService);
   private readonly router = inject(Router);
-  public userActualS = signal(new User);
+  public userActualS = signal(this.userActual);
   public sesionActiva = signal(this.isLoggedIn());
   private timerExp?: ReturnType<typeof setTimeout>;
 
