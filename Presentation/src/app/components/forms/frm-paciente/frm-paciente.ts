@@ -101,7 +101,7 @@ export class FrmPaciente implements OnInit {
     }
   }
 
-  /** Al crear se envía todo; al modificar solo lo que cambió (sin usuario ni contraseña). */
+  // Al editar solo mando lo que cambió
   private datosAEnviar(): PacienteCreateInput | PacienteUpdateInput {
     const v = this.objPaciente();
     const telefono = v.telefono.trim() === '' ? null : v.telefono.trim();

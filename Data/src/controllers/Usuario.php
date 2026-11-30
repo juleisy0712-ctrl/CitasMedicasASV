@@ -15,11 +15,7 @@ class Usuario
     {
     }
 
-    /**
-     * Devuelve el rol del usuario, su nombre completo y los ids que le
-     * corresponden en medicos / pacientes / administradores (null si no aplica).
-     * Business lo usa para verificar la pertenencia de las citas.
-     */
+    // Datos del usuario y su id de médico/paciente/admin, Business lo usa para revisar permisos
     public function perfil(Request $request, Response $response, array $args): Response
     {
         $eloquent = $this->container->get('eloquent');
@@ -47,7 +43,7 @@ class Usuario
         ], 200);
     }
 
-    /** Cambio de la contraseña propia: verifica la actual antes de guardar la nueva. */
+    // Primero reviso la contraseña actual y luego guardo la nueva
     public function cambiarPassword(Request $request, Response $response, array $args): Response
     {
         $this->container->get('eloquent');
@@ -77,7 +73,7 @@ class Usuario
         return $this->json($response, ['message' => 'Contraseña actualizada correctamente.'], 200);
     }
 
-    /** Reseteo hecho por el Admin: asigna una contraseña temporal. */
+    // El admin pone una contraseña temporal
     public function resetPassword(Request $request, Response $response, array $args): Response
     {
         $this->container->get('eloquent');
@@ -93,7 +89,7 @@ class Usuario
         }
 
         $usuario->password = password_hash($password, PASSWORD_DEFAULT);
-        $usuario->tkRef = null; // obliga a iniciar sesión de nuevo
+        $usuario->tkRef = null; // así tiene que volver a iniciar sesión
         $usuario->save();
 
         return $this->json($response, ['message' => 'Contraseña reseteada correctamente.'], 200);

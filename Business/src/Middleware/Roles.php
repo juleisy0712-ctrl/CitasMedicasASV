@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Middleware;
 
-/**
- * Roles del sistema (tabla roles).
- */
+// Ids de los roles de la tabla roles
 final class Roles
 {
     public const ADMIN = 1;

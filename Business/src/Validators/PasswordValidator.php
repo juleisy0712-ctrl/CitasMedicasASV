@@ -15,10 +15,7 @@ final class PasswordValidator {
             ->regex('/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[#$@*])[\s\S]{8,64}$/');
     }
 
-    /**
-     * Cambio de la contraseña propia (RF-05 CA-2):
-     * actual obligatoria, nueva segura y distinta de la actual, confirmación igual a la nueva.
-     */
+    // Cambiar mi contraseña: la actual, una nueva segura y que la confirmación coincida
     public function validateCambio(array $data): array {
         $errores = [];
         $actual = $data['password_actual'] ?? null;
@@ -44,7 +41,7 @@ final class PasswordValidator {
         return $errores;
     }
 
-    /** Reseteo por el Admin (RF-05 CA-5): contraseña temporal segura. */
+    // Reseteo del admin: solo valido la contraseña temporal
     public function validateReset(array $data): array {
         $errores = [];
 

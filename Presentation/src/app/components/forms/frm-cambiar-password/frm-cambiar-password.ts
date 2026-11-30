@@ -14,7 +14,7 @@ import { DialogoGeneral } from '../dialogo-general/dialogo-general';
 
 const PATRON_SEGURO = /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[#$@*])[\s\S]{8,64}$/;
 
-/** Cambio de la contraseña propia (RF-05, ruta /changePassw). */
+// Pantalla para cambiar mi contraseña
 @Component({
   imports: [MatCardModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatIconModule,
     MatDialogModule, FormRoot, FormField],
@@ -63,7 +63,7 @@ export class FrmCambiarPassword {
           this.frmCambio().reset();
           this.alertar('check', 'Su contraseña se cambió correctamente.');
         } catch (error) {
-          // La contraseña actual incorrecta se muestra junto a su campo
+          // Si la actual está mal lo muestro debajo del campo
           const errores = error instanceof HttpErrorResponse ? error.error?.errors : null;
           if (errores?.password_actual) {
             this.errorActual.set(errores.password_actual);

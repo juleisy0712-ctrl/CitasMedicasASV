@@ -63,12 +63,12 @@ export class AdminComponent implements OnInit {
     this.filtrar();
   }
 
-  /** RF-03 CA-3: un administrativo no puede eliminarse a sí mismo. */
+  // Para no dejar que se elimine a sí mismo
   esUsuarioActual(administrador: AdministradorModel): boolean {
     return Number(administrador.usuario_id) === Number(this.srvAuth.userActualS().id);
   }
 
-  // ---- Listado, filtro y paginación -------------------------------------------
+  // Listado, filtro y paginación
   private filtrar(): void {
     const nombre = this.objFilter().nombre.trim();
     this.srvAdministrador.filtrar(this.pageIndex() * this.pageSize(), this.pageSize(), nombre ? { nombre } : {});
@@ -95,7 +95,7 @@ export class AdminComponent implements OnInit {
     this.panelFilterState.update((abierto) => !abierto);
   }
 
-  // ---- Acciones ---------------------------------------------------------------
+  // Acciones
   onCreate(): void {
     this.mostrarDialogo('Nuevo Administrativo');
   }
@@ -144,7 +144,7 @@ export class AdminComponent implements OnInit {
     });
   }
 
-  /** RF-05 CA-5: el Admin asigna una contraseña temporal. */
+  // El admin le pone una contraseña temporal
   onResetPassw(usuarioId: number | undefined, nombre: string): void {
     if (!usuarioId) {
       return;
@@ -172,7 +172,7 @@ export class AdminComponent implements OnInit {
     this.srvPrint.print(columnas, filas, 'Catálogo de administrativos');
   }
 
-  // ---- Utilidades -------------------------------------------------------------
+  // Utilidades
   private ejecutar(peticion: Observable<unknown>, mensajeExito: string): void {
     peticion.subscribe({
       next: () => {

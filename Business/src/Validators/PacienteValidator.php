@@ -67,10 +67,7 @@ final class PacienteValidator {
         return $errores;
     }
 
-    /**
-     * Modificación: solo cédula, nombre, fecha de nacimiento y teléfono (al menos uno).
-     * El usuario y la contraseña no se cambian aquí.
-     */
+    // Al editar solo cédula, nombre, fecha y teléfono
     public function validateUpdate(array $data): array {
         $permitidos = ['cedula', 'nombre_completo', 'fecha_nacimiento', 'telefono'];
         $errores = [];

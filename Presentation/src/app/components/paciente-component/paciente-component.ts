@@ -24,7 +24,7 @@ type FilterForm = {
   cedula: string;
 };
 
-/** Para qué se pidió el paciente por id: editar o ver detalle. */
+// Guardo si pedí el paciente para editar o para ver
 type AccionPendiente = { id: number; tipo: 'editar' | 'info' } | null;
 
 @Component({
@@ -57,7 +57,7 @@ export class PacienteComponent implements OnInit {
   total = computed(() => this.srvPaciente.pacientes.value()?.pagination.total ?? 0);
 
   constructor() {
-    // Cuando llega el paciente pedido por id, abrir el formulario o el detalle
+    // Cuando llega el paciente abro el formulario o el detalle
     effect(() => {
       const accion = this.accion();
       const respuesta = this.srvPaciente.pacientePorId;
@@ -90,7 +90,7 @@ export class PacienteComponent implements OnInit {
     this.filtrarPacientes();
   }
 
-  // ---- Listado, filtros y paginación ----------------------------------------
+  // Listado, filtros y paginación
   private filtrarPacientes(): void {
     const filtro = Object.fromEntries(
       Object.entries(this.objFilter()).filter(([, valor]) => valor.trim() !== '')
@@ -119,7 +119,7 @@ export class PacienteComponent implements OnInit {
     this.panelFilterState.update((abierto) => !abierto);
   }
 
-  // ---- Acciones --------------------------------------------------------------
+  // Acciones
   onCreate(): void {
     this.mostrarDialogo('Nuevo Paciente');
   }
@@ -190,7 +190,7 @@ export class PacienteComponent implements OnInit {
     });
   }
 
-  /** RF-05 CA-5: el Admin asigna una contraseña temporal. */
+  // El admin le pone una contraseña temporal
   onResetPassw(usuarioId: number | undefined, nombre: string): void {
     if (!usuarioId) {
       return;
@@ -224,8 +224,8 @@ export class PacienteComponent implements OnInit {
     this.srvPrint.print(columnas, filas, 'Catálogo de pacientes');
   }
 
-  // ---- Utilidades -------------------------------------------------------------
-  /** Ejecuta la petición, muestra el resultado y actualiza la tabla sin recargar. */
+  // Utilidades
+  // Hace la petición, avisa y refresca la tabla sin recargar
   private ejecutar(peticion: Observable<unknown>, mensajeExito: string): void {
     peticion.subscribe({
       next: () => {

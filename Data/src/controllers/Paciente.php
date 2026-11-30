@@ -223,12 +223,12 @@ class Paciente {
                 return $this->json($response, ['error' => 'Paciente no encontrado.'], 404);
             }
 
-            // RF-04 CA-5: no se elimina un paciente con citas Programadas
+            // Si tiene citas programadas no se puede borrar
             $citas = $eloquent->table('citas')->where('paciente_id', $paciente->id);
             if ((clone $citas)->where('estado', 'Programada')->exists()) {
                 return $this->json($response, ['error' => 'No se puede eliminar el paciente porque tiene citas programadas.'], 409);
             }
-            // Las citas Completadas/Canceladas son historial y se conservan
+            // El historial (atendidas y canceladas) tampoco se borra
             if ($citas->exists()) {
                 return $this->json($response, ['error' => 'No se puede eliminar el paciente porque tiene historial de citas.'], 409);
             }
@@ -252,7 +252,7 @@ class Paciente {
             return $this->json($response, ['message' => 'Paciente y usuario eliminados exitosamente.'], 200);
         }
     }
-    /** Pacientes con su usuario_id y username (nunca la contraseña). */
+    // Trae el username pero nunca la contraseña
     private function consultaBase() {
         return PacienteModel::query()
             ->select([

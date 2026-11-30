@@ -4,13 +4,13 @@ export interface CitaModel {
   id: number;
   paciente_id: number;
   medico_id: number;
-  fecha_hora: string;          // Y-m-d H:i:s (RN-08)
+  fecha_hora: string;          // Y-m-d H:i:s
   estado: EstadoCita;
   motivo?: string | null;
   paciente?: string;
   medico?: string;
   especialidad?: string;
-  // Solo en las citas del médico (para "Ver paciente")
+  // Estos solo vienen en las citas del médico
   paciente_cedula?: string;
   paciente_fecha_nacimiento?: string;
   paciente_telefono?: string | null;
@@ -26,13 +26,13 @@ export interface FiltroCitas {
   hasta?: string;   // Y-m-d
 }
 
-/** Opción de las listas de paciente / médico. */
+// Para las listas de paciente y médico
 export interface OpcionPersona {
   id: number;
   nombre_completo: string;
 }
 
-/** Texto que se muestra para cada estado ("Atendido" para Completada). */
+// Completada se muestra como Atendido
 export const ETIQUETA_ESTADO: Record<EstadoCita, string> = {
   Programada: 'Programada',
   Completada: 'Atendido',

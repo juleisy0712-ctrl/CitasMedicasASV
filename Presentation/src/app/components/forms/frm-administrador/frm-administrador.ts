@@ -44,7 +44,7 @@ export class FrmAdministrador implements OnInit {
     password: '',
   });
 
-  // Mismas reglas que AdministradorValidator en Business (RF-03 CA-4)
+  // Las mismas reglas que en Business
   frmAdministrador = form(this.objAdministrador, (s) => {
     required(s.nombre_completo, { message: 'El nombre es requerido' });
     minLength(s.nombre_completo, 11, { message: 'El nombre debe tener al menos 11 caracteres' });
@@ -53,7 +53,7 @@ export class FrmAdministrador implements OnInit {
       'Solo letras, entre 2 y 4 palabras');
 
     required(s.username, { message: 'El usuario es requerido' });
-    // Al editar, el usuario solo se valida si se cambia (solo entonces se envía a Business)
+    // Si al editar no cambia el usuario, no lo valido
     validate(s.username, (c: RootFieldContext<string>) =>
       (this.isEditing && c.value() === this.data.data!.username) || /^[a-z0-9]{8,16}$/.test(c.value())
         ? null
@@ -84,7 +84,7 @@ export class FrmAdministrador implements OnInit {
     }
   }
 
-  /** Al crear se envía todo; al modificar solo nombre/usuario si cambiaron. */
+  // Al editar solo mando lo que cambió
   private datosAEnviar(): AdministradorCreateInput | AdministradorUpdateInput {
     const v = this.objAdministrador();
     if (!this.isEditing) {

@@ -46,7 +46,7 @@ export class App {
       .pipe(map(result => result.matches)),
     { initialValue: false }
   );
-  // Nombre del rol del usuario autenticado (se muestra en el menú lateral)
+  // Nombre del rol para mostrar en el menú
   protected readonly nombreRol = computed(() =>
     ({1: 'Administrador', 2: 'Médico', 3: 'Paciente'} as Record<number, string>)[this.authService.userActualS().rol_id] ?? ''
   );
@@ -57,7 +57,7 @@ export class App {
     {label: 'Pacientes', icon: 'person', route: 'paciente', rol: [Roles.Admin]},
     {label: 'Administrativos', icon: 'admin_panel_settings', route: 'admin', rol: [Roles.Admin]},
   ];
-  // Solo las opciones que corresponden al rol del usuario
+  // Solo dejo las opciones del rol del usuario
   menuItems = computed(() =>
     this.todosLosItems.filter(item => item.rol.includes(this.authService.userActualS().rol_id))
   );

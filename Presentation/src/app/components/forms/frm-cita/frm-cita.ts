@@ -15,7 +15,7 @@ interface CitaDialogData {
   medicos: OpcionPersona[];
 }
 
-/** Valores del formulario; la fecha usa el formato del input datetime-local. */
+// El input datetime-local usa yyyy-MM-ddTHH:mm
 type CitaForm = {
   paciente_id: number;
   medico_id: number;
@@ -52,7 +52,7 @@ export class FrmCita implements OnInit {
       c.value() > 0 ? null : { kind: 'required', message: 'Debe elegir un médico' });
 
     required(s.fecha_hora, { message: 'La fecha y hora es requerida' });
-    // RN-01: no se puede crear ni reprogramar en el pasado
+    // No en el pasado (RN-01)
     validate(s.fecha_hora, (c: RootFieldContext<string>) => {
       const valor = c.value();
       return !valor || new Date(valor) > new Date()
@@ -60,7 +60,7 @@ export class FrmCita implements OnInit {
         : { kind: 'pasado', message: 'La fecha y hora no puede estar en el pasado' };
     });
 
-    // RN-06: motivo opcional de máximo 500 caracteres
+    // Máximo 500 caracteres (RN-06)
     maxLength(s.motivo, 500, { message: 'El motivo no puede tener más de 500 caracteres' });
   }, {
     submission: {
@@ -83,19 +83,19 @@ export class FrmCita implements OnInit {
     }
   }
 
-  /** mat-select actualiza el modelo del formulario. */
+  // Paso lo elegido en el select al formulario
   elegir(campo: 'paciente_id' | 'medico_id', valor: number): void {
     this.frmCita[campo]().value.set(valor);
     this.frmCita[campo]().markAsTouched();
   }
 
-  /** Al crear se envía todo; al modificar solo los campos que cambiaron. */
+  // Al editar solo mando lo que cambió
   private cambios(): Partial<CitaInput> {
     const valores = this.objCita();
     const datos: CitaInput = {
       paciente_id: valores.paciente_id,
       medico_id: valores.medico_id,
-      fecha_hora: valores.fecha_hora.replace('T', ' ') + ':00',   // RN-08: Y-m-d H:i:s
+      fecha_hora: valores.fecha_hora.replace('T', ' ') + ':00',   // formato Y-m-d H:i:s
       motivo: valores.motivo.trim() === '' ? null : valores.motivo.trim(),
     };
 

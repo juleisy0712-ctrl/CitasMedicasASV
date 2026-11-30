@@ -20,7 +20,7 @@ export class AuthService {
   private readonly router = inject(Router);
   public userActualS = signal(this.userActual);
   public sesionActiva = signal(this.isLoggedIn());
-  // Nombre completo del médico, paciente o administrativo (GET /usuarios/perfil)
+  // Nombre completo para mostrar en el menú
   public nombreCompleto = signal('');
   private timerExp?: ReturnType<typeof setTimeout>;
 
@@ -28,7 +28,7 @@ export class AuthService {
     // al recargar la página con una sesión vigente, reprogramar el cierre
     if (this.isLoggedIn()) {
       this.programarCierre();
-      // setTimeout: no hacer peticiones mientras el servicio se construye
+      // con setTimeout para no hacer la petición mientras se crea el servicio
       setTimeout(() => this.cargarPerfil());
     }
   }

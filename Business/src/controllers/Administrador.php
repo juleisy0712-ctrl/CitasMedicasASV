@@ -12,9 +12,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
-/**
- * CRUD de administrativos (RF-03). Todas las rutas son solo para Admin.
- */
+// CRUD de administrativos, solo para Admin
 final class Administrador
 {
     public function __construct(private ContainerInterface $container)
@@ -83,7 +81,7 @@ final class Administrador
         ));
     }
 
-    /** CA-3: un administrativo no puede eliminarse a sí mismo. */
+    // No dejo que el admin se elimine a sí mismo
     public function delete(Request $request, Response $response, array $args): Response
     {
         $errors = (new AdministradorValidator())->validateId($args['id'] ?? null);

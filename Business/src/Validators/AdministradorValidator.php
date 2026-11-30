@@ -32,7 +32,7 @@ final class AdministradorValidator {
         ];
     }
 
-    /** Al crear todos los campos son obligatorios. */
+    // Al crear todo es obligatorio
     public function validateCreate(array $data): array {
         $errores = [];
 
@@ -48,10 +48,7 @@ final class AdministradorValidator {
         return $errores;
     }
 
-    /**
-     * Al modificar solo se aceptan nombre_completo y username (al menos uno).
-     * La contraseña se cambia con los endpoints de contraseña.
-     */
+    // Al editar solo nombre y username, la contraseña se cambia aparte
     public function validateUpdate(array $data): array {
         $errores = [];
         $permitidos = ['nombre_completo', 'username'];

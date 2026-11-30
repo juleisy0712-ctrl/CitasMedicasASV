@@ -12,10 +12,7 @@ final class CitasValidator
 
     private \DateTimeImmutable $ahora;
 
-    /**
-     * @param \DateTimeImmutable|null $ahora Fecha/hora de referencia para RN-01.
-     *        Se puede fijar en las pruebas; por defecto es el momento actual.
-     */
+    // $ahora se puede fijar en las pruebas para que la fecha no cambie
     public function __construct(?\DateTimeImmutable $ahora = null)
     {
         $this->ahora = $ahora ?? new \DateTimeImmutable();
@@ -76,7 +73,7 @@ final class CitasValidator
         return $errors;
     }
 
-    /** Cambio de estado: solo desde Programada hacia Completada o Cancelada. */
+    // Solo se puede pasar a Completada o Cancelada
     public function validateEstado(array $data): array
     {
         $estado = $data['estado'] ?? null;
@@ -87,7 +84,7 @@ final class CitasValidator
         return [];
     }
 
-    /** Parámetros del listado paginado (offset, limit y filtros opcionales). */
+    // Valida la paginación y los filtros del listado
     public function validateFiltro(mixed $offset, mixed $limit, array $params): array
     {
         $errors = [];
@@ -124,7 +121,7 @@ final class CitasValidator
         return $errors;
     }
 
-    /** RN-08 (formato Y-m-d H:i:s) y RN-01 (no en el pasado). */
+    // Formato correcto y que no sea en el pasado (RN-08, RN-01)
     private function validateFechaHora(mixed $value): array
     {
         if (!$this->isValidDateTime($value)) {
@@ -139,7 +136,7 @@ final class CitasValidator
         return [];
     }
 
-    /** RN-06: motivo opcional, texto de máximo 500 caracteres. */
+    // Motivo opcional, máximo 500 caracteres (RN-06)
     private function validateMotivo(array $data): array
     {
         if (!array_key_exists('motivo', $data) || $data['motivo'] === null) {

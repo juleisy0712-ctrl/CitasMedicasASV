@@ -1,9 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
-/**
- * Convierte la respuesta de error del backend en un mensaje comprensible.
- * Business responde { error: '...' } o { errors: { campo: '...' } }.
- */
+// Saca el mensaje de error que manda Business para mostrarlo
 export function mensajeError(respuesta: unknown, porDefecto = 'Ocurrió un error inesperado.'): string {
   if (!(respuesta instanceof HttpErrorResponse)) {
     return porDefecto;

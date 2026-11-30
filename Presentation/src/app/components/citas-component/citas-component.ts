@@ -28,7 +28,7 @@ import { FrmCita } from '../forms/frm-cita/frm-cita';
   imports: [MatCardModule, MatButtonModule, MatIconModule, MatTableModule, MatDialogModule,
     MatExpansionModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatPaginatorModule,
     MatTooltipModule, MatDatepickerModule, MatTabsModule, DatePipe],
-  // Calendario en español con formato dd/mm/aaaa
+  // Calendario en español (dd/mm/aaaa)
   providers: [provideNativeDateAdapter(), { provide: MAT_DATE_LOCALE, useValue: 'es-CR' }],
   selector: 'app-citas-component',
   styleUrl: './citas-component.css',
@@ -43,7 +43,7 @@ export class CitasComponent implements OnInit {
   protected readonly etiquetaEstado = ETIQUETA_ESTADO;
   protected readonly estados: EstadoCita[] = ['Programada', 'Completada', 'Cancelada'];
 
-  // ---- Rol del usuario ---------------------------------------------------
+  // Rol del usuario
   private readonly rol = computed(() => this.srvAuth.userActualS().rol_id);
   protected readonly esAdmin = computed(() => this.rol() === Roles.Admin);
   protected readonly esMedico = computed(() => this.rol() === Roles.Medico);
@@ -52,7 +52,7 @@ export class CitasComponent implements OnInit {
   protected readonly titulo = computed(() =>
     this.esAdmin() ? 'Gestión de Citas' : this.esMedico() ? 'Mi Agenda' : 'Mis Citas');
 
-  /** Columnas según el rol. */
+  // Columnas que ve cada rol
   protected readonly displayedColumns = computed(() => {
     if (this.esAdmin()) {
       return ['id', 'fecha_hora', 'paciente', 'medico', 'estado', 'motivo', 'botonera'];
@@ -63,24 +63,24 @@ export class CitasComponent implements OnInit {
     return ['fecha_hora', 'medico', 'especialidad', 'estado', 'motivo', 'botonera'];
   });
 
-  // ---- Paginación y filtros ----------------------------------------------
+  // Paginación y filtros
   protected readonly pageIndex = signal(0);
   protected readonly pageSize = signal(5);
   protected readonly panelFilterState = signal(false);
   protected readonly filtro = signal<FiltroCitas>({ estado: '', medico_id: '', paciente_id: '', desde: '', hasta: '' });
 
-  // ---- Pestañas Próximas / Historial (Médico y Paciente) --------------------
+  // Pestañas Próximas / Historial (Médico y Paciente)
   protected readonly vista = signal<'proximas' | 'historial'>('proximas');
 
   private readonly misCitas = computed(() => this.srvCita.misCitas.value()?.data ?? []);
 
-  /** Próximas: Programadas, de la más cercana a la más lejana. */
+  // Programadas, la más cercana primero
   protected readonly proximas = computed(() =>
     this.misCitas()
       .filter((c) => c.estado === 'Programada')
       .sort((a, b) => a.fecha_hora.localeCompare(b.fecha_hora)));
 
-  /** Historial: Atendidas y Canceladas, de la más reciente a la más antigua. */
+  // Atendidas y canceladas, la más reciente primero
   protected readonly historial = computed(() =>
     this.misCitas()
       .filter((c) => c.estado !== 'Programada')
@@ -94,7 +94,7 @@ export class CitasComponent implements OnInit {
     this.pageIndex.set(0);
   }
 
-  /** Filas de la página actual. Admin: paginado en el servidor; Médico/Paciente: en el cliente. */
+  // El admin pagina en el servidor, médico y paciente aquí mismo
   protected readonly dataSource = computed<CitaModel[]>(() => {
     if (this.esAdmin()) {
       return this.srvCita.citas.value()?.data ?? [];
@@ -131,7 +131,7 @@ export class CitasComponent implements OnInit {
     }
   }
 
-  // ---- Consulta ----------------------------------------------------------
+  // Consulta
   private consultar(): void {
     if (this.esAdmin()) {
       this.srvCita.filtrar(this.pageIndex() * this.pageSize(), this.pageSize(), this.filtro());
@@ -157,7 +157,7 @@ export class CitasComponent implements OnInit {
     this.consultar();
   }
 
-  /** Fechas del filtro como Date para el calendario de rango. */
+  // Paso las fechas del filtro a Date para el calendario
   protected readonly rangoDesde = computed(() => this.aFechaFiltro(this.filtro().desde));
   protected readonly rangoHasta = computed(() => this.aFechaFiltro(this.filtro().hasta));
 
@@ -169,7 +169,7 @@ export class CitasComponent implements OnInit {
     return valor ? new Date(valor + 'T00:00:00') : null;
   }
 
-  /** Date -> Y-m-d (formato que espera la API). */
+  // La API espera la fecha como Y-m-d
   private aTextoFecha(fecha: Date): string {
     const dos = (n: number) => String(n).padStart(2, '0');
     return `${fecha.getFullYear()}-${dos(fecha.getMonth() + 1)}-${dos(fecha.getDate())}`;
@@ -179,12 +179,12 @@ export class CitasComponent implements OnInit {
     this.panelFilterState.update((abierto) => !abierto);
   }
 
-  /** Texto del estado ("Atendido" para Completada). */
+  // Completada se muestra como Atendido
   etiqueta(estado: EstadoCita): string {
     return this.etiquetaEstado[estado];
   }
 
-  // ---- Reglas para mostrar botones ----------------------------------------
+  // Reglas para mostrar botones
   aFecha(fecha: string): Date {
     return new Date(fecha.replace(' ', 'T'));
   }
@@ -193,7 +193,7 @@ export class CitasComponent implements OnInit {
     return this.aFecha(cita.fecha_hora) <= new Date();
   }
 
-  // ---- Acciones ----------------------------------------------------------
+  // Acciones
   onCreate(): void {
     this.mostrarFormulario('Nueva Cita');
   }
@@ -242,7 +242,7 @@ export class CitasComponent implements OnInit {
       this.ejecutar(this.srvCita.eliminar(cita.id), 'Cita eliminada'));
   }
 
-  /** Médico: datos del paciente de una de sus citas (solo lectura). */
+  // El médico ve los datos del paciente (solo lectura)
   onVerPaciente(cita: CitaModel): void {
     const nacimiento = cita.paciente_fecha_nacimiento;
     this.dialog.open(DialogoGeneral, {
@@ -274,8 +274,8 @@ export class CitasComponent implements OnInit {
     this.srvPrint.print(columnas, filas, this.titulo());
   }
 
-  // ---- Utilidades ----------------------------------------------------------
-  /** Ejecuta la petición, muestra el resultado y actualiza la tabla sin recargar. */
+  // Utilidades
+  // Hace la petición, avisa y refresca la tabla sin recargar
   private ejecutar(peticion: Observable<unknown>, mensajeExito: string): void {
     peticion.subscribe({
       next: () => {

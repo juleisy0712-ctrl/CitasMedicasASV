@@ -13,18 +13,14 @@ use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
-/**
- * Gestión de citas (RF-01 y RF-02).
- * Los atributos "usuario_id" y "rol_id" los coloca RoleMiddleware a partir
- * del token, nunca se toman de la URL ni del cuerpo de la petición.
- */
+// Citas. usuario_id y rol_id vienen del token (RoleMiddleware), no de la URL
 final class Citas
 {
     public function __construct(private ContainerInterface $container)
     {
     }
 
-    /** GET /api/citas/filter/{offset}/{limit} (Admin) */
+    // Admin: todas las citas con filtros
     public function filter(Request $request, Response $response, array $args): Response
     {
         $params = array_intersect_key(
@@ -42,7 +38,7 @@ final class Citas
         ));
     }
 
-    /** GET /api/citas/mis-citas (Médico, Paciente) */
+    // Médico o paciente: sus propias citas
     public function misCitas(Request $request, Response $response, array $args): Response
     {
         return $this->conServicio($response, function () use ($request, $response) {
@@ -57,19 +53,19 @@ final class Citas
         });
     }
 
-    /** GET /api/citas/paciente/{id} (Admin o el paciente dueño) */
+    // Admin o el mismo paciente
     public function readPaciente(Request $request, Response $response, array $args): Response
     {
         return $this->readPorPersona($request, $response, $args['id'] ?? null, 'paciente');
     }
 
-    /** GET /api/citas/medico/{id} (Admin o el médico dueño) */
+    // Admin o el mismo médico
     public function readMedico(Request $request, Response $response, array $args): Response
     {
         return $this->readPorPersona($request, $response, $args['id'] ?? null, 'medico');
     }
 
-    /** POST /api/citas (Admin) */
+    // Admin crea la cita
     public function create(Request $request, Response $response, array $args): Response
     {
         $data = $this->cuerpo($request);
@@ -85,7 +81,7 @@ final class Citas
         return $this->ejecutar($response, fn () => $this->data()->post('citas', $this->aJson($this->normalize($data))));
     }
 
-    /** PUT /api/citas/{id} (Admin) */
+    // Admin modifica la cita
     public function update(Request $request, Response $response, array $args): Response
     {
         $validator = new CitasValidator();
@@ -106,7 +102,7 @@ final class Citas
         ));
     }
 
-    /** PATCH /api/citas/cancel/{id} (Admin, o el paciente dueño con la anticipación mínima) */
+    // Admin cancela cualquiera, el paciente solo las suyas y con anticipación
     public function cancel(Request $request, Response $response, array $args): Response
     {
         $errors = (new CitasValidator())->validateId($args['id'] ?? null);
@@ -142,7 +138,7 @@ final class Citas
         });
     }
 
-    /** PATCH /api/citas/estado/{id} (Admin, o el médico dueño solo hacia Completada) */
+    // Admin cambia el estado, el médico solo marca sus citas como atendidas
     public function updateEstado(Request $request, Response $response, array $args): Response
     {
         $validator = new CitasValidator();
@@ -186,7 +182,7 @@ final class Citas
         });
     }
 
-    /** DELETE /api/citas/{id} (Admin) */
+    // Admin elimina, pero solo citas canceladas
     public function delete(Request $request, Response $response, array $args): Response
     {
         $errors = (new CitasValidator())->validateId($args['id'] ?? null);
@@ -228,7 +224,7 @@ final class Citas
         });
     }
 
-    /** Ids de médico/paciente del usuario autenticado (resueltos con usuario_id). */
+    // Busco el medico_id o paciente_id del usuario logueado
     private function perfil(Request $request): array
     {
         $upstream = $this->data()->get('usuarios/perfil/' . (int) $request->getAttribute('usuario_id'));
@@ -294,13 +290,13 @@ final class Citas
         return json_encode($data, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
     }
 
-    /** Llama a Data y devuelve su respuesta tal cual. */
+    // Llama a Data y devuelve la respuesta igual
     private function ejecutar(Response $response, callable $llamada): Response
     {
         return $this->conServicio($response, fn () => $this->reenviar($response, $llamada()));
     }
 
-    /** Ejecuta la lógica traduciendo las fallas de conexión con Data a 502. */
+    // Si Data no responde devuelvo 502
     private function conServicio(Response $response, callable $logica): Response
     {
         try {

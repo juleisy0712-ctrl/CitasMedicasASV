@@ -161,7 +161,7 @@ export class MedicoComponent implements OnInit {
     // Implementar la lógica para eliminar el cliente
     console.log('Eliminar cliente:', medico);
   }
-  /** RF-05 CA-5: el Admin asigna una contraseña temporal. */
+  // El admin le pone una contraseña temporal
   onResetPassw(usuarioId: number | undefined, nombre: string): void {
     if (!usuarioId) {
       return;

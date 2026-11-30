@@ -10,20 +10,17 @@ export interface CambioPassword {
   password_confirmacion: string;
 }
 
-/**
- * Contraseñas (RF-05). Las rutas están bajo /usuarios porque /auth no pasa
- * por la validación del JWT en Business.
- */
+// Contraseñas. Uso /usuarios porque /auth no revisa el token
 @Injectable({ providedIn: 'root' })
 export class UsuarioService {
   private readonly http = inject(HttpClient);
 
-  /** El usuario lo toma Business del token, no se envía ningún id. */
+  // No mando id, Business lo saca del token
   cambiarPassword(datos: CambioPassword) {
     return this.http.patch<{ message: string }>(`${_SERVIDOR}/usuarios/password`, datos);
   }
 
-  /** Solo Admin: asigna una contraseña temporal a otro usuario. */
+  // Solo el admin, pone una contraseña temporal
   resetPassword(usuarioId: number, password: string) {
     return this.http.patch<{ message: string }>(`${_SERVIDOR}/usuarios/reset-password/${usuarioId}`, { password });
   }

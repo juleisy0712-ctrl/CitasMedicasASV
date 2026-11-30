@@ -12,17 +12,14 @@ use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
-/**
- * Perfil y contraseñas (RF-05). Estas rutas están bajo /api/usuarios y no
- * bajo /api/auth, porque /api/auth no pasa por la validación del JWT.
- */
+// Perfil y contraseñas. Van en /usuarios porque /auth no revisa el token
 final class Usuario
 {
     public function __construct(private ContainerInterface $container)
     {
     }
 
-    /** GET /api/usuarios/perfil (todos): datos del usuario del token. */
+    // Datos del usuario logueado
     public function perfil(Request $request, Response $response, array $args): Response
     {
         return $this->ejecutar($response, fn () => $this->data()->get(
@@ -30,7 +27,7 @@ final class Usuario
         ));
     }
 
-    /** PATCH /api/usuarios/password (todos): el usuario se toma del token (sub). */
+    // Cambiar mi contraseña (el usuario sale del token)
     public function cambiarPassword(Request $request, Response $response, array $args): Response
     {
         $data = $this->cuerpo($request);
@@ -52,7 +49,7 @@ final class Usuario
         ));
     }
 
-    /** PATCH /api/usuarios/reset-password/{id} (Admin): id del usuario a resetear. */
+    // El admin resetea la contraseña de otro usuario
     public function resetPassword(Request $request, Response $response, array $args): Response
     {
         $id = filter_var($args['id'] ?? null, FILTER_VALIDATE_INT);

@@ -17,10 +17,7 @@ interface ResetDialogData {
   nombre: string;
 }
 
-/**
- * Reseteo de contraseña por el Admin (RF-05 CA-5). Se usa desde los catálogos
- * de médicos, pacientes y administrativos. Devuelve true si se reseteó.
- */
+// Diálogo para que el admin resetee una contraseña
 @Component({
   imports: [MatDialogModule, MatDividerModule, MatButtonModule, MatFormFieldModule, MatInputModule,
     MatIconModule, FormRoot, FormField],
@@ -55,7 +52,7 @@ export class FrmResetPassword {
     }
   });
 
-  /** Genera una contraseña temporal que cumple las reglas. */
+  // Genera una contraseña que cumple las reglas
   generar(): void {
     const grupos = ['ABCDEFGHJKLMNPQRSTUVWXYZ', 'abcdefghijkmnpqrstuvwxyz', '23456789', '#$@*'];
     const azar = (texto: string) => texto[Math.floor(Math.random() * texto.length)];

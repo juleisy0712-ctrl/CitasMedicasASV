@@ -67,7 +67,7 @@ class Administrador
         ], 200);
     }
 
-    /** Crea el usuario (rol Administrador) y el administrativo en una transacción. */
+    // Creo el usuario y el administrativo juntos en una transacción
     public function create(Request $request, Response $response, array $args): Response
     {
         $data = $request->getParsedBody();
@@ -163,7 +163,7 @@ class Administrador
         return $this->json($response, ['data' => $actualizado->toArray()], 200);
     }
 
-    /** Elimina el administrativo y su usuario en una transacción. */
+    // Borro el administrativo y su usuario juntos
     public function delete(Request $request, Response $response, array $args): Response
     {
         $eloquent = $this->container->get('eloquent');
@@ -181,7 +181,7 @@ class Administrador
         return $this->json($response, ['message' => 'Administrativo eliminado exitosamente.'], 200);
     }
 
-    /** Administrativos con su username (nunca la contraseña). */
+    // Trae el username pero nunca la contraseña
     private function consultaBase()
     {
         return AdministradorModel::query()

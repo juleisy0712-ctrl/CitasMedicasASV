@@ -31,13 +31,13 @@ export class CitaService {
   private readonly verMisCitas = signal(false);
   private readonly cargarOpciones = signal(false);
 
-  /** Admin: todas las citas, paginadas y filtradas en el servidor. */
+  // Admin: todas las citas paginadas
   readonly citas = httpResource<RespuestaCitas>(() => {
     const p = this.parametros();
     if (p === null) {
       return undefined;
     }
-    // Solo se envían los filtros con valor
+    // Quito los filtros vacíos
     const params = Object.fromEntries(
       Object.entries(p.filtro).filter(([, valor]) => valor !== '' && valor !== undefined && valor !== null)
     ) as Record<string, string | number>;
@@ -45,12 +45,12 @@ export class CitaService {
     return { url: `${_SERVIDOR}/citas/filter/${p.offset}/${p.limit}`, params };
   });
 
-  /** Médico / Paciente: citas del usuario del token. */
+  // Médico o paciente: sus citas
   readonly misCitas = httpResource<RespuestaCitas>(() =>
     this.verMisCitas() ? `${_SERVIDOR}/citas/mis-citas` : undefined
   );
 
-  /** Listas para elegir paciente y médico (solo Admin). */
+  // Listas de pacientes y médicos para el admin
   readonly medicos = httpResource<RespuestaOpciones>(() =>
     this.cargarOpciones() ? `${_SERVIDOR}/medicos` : undefined
   );
@@ -70,7 +70,7 @@ export class CitaService {
     this.cargarOpciones.set(true);
   }
 
-  /** Vuelve a consultar la tabla sin recargar la página (CA-7). */
+  // Refresca la tabla sin recargar la página
   recargar(): void {
     if (this.parametros() !== null) {
       this.citas.reload();

@@ -2,11 +2,7 @@
 
 @import 'tailwindcss';
 
-/* ==========================================================================
-   Paleta pastel de CitasMedicas: rosa, lila y verde.
-   El texto usa un ciruela oscuro para mantener buen contraste sobre los
-   fondos pastel.
-   ========================================================================== */
+/* Colores de la app: rosa, lila y verde pastel */
 :root {
   --rosa-50: #fdf2f6;
   --rosa-100: #fbe3ec;
@@ -35,7 +31,7 @@ body {
   background: linear-gradient(135deg, var(--lila-50) 0%, var(--rosa-50) 50%, var(--verde-50) 100%) fixed !important;
 }
 
-/* --- Tarjetas de catálogo ------------------------------------------------ */
+/* Tarjetas */
 .tarjeta {
   background: #ffffffd9;
   border: 2px solid var(--lila-200);
@@ -48,7 +44,7 @@ body {
   border-radius: 0.75rem;
 }
 
-/* --- Botones de acción --------------------------------------------------- */
+/* Botones */
 .btn-accion {
   display: flex;
   align-items: center;
@@ -69,7 +65,7 @@ body {
 .btn-eliminar { background: var(--rosa-200); color: var(--rosa-700); }
 .btn-clave    { background: var(--verde-100); color: var(--verde-800); }
 
-/* --- Tablas Material ----------------------------------------------------- */
+/* Tablas */
 .mat-mdc-table {
   background: transparent !important;
 }

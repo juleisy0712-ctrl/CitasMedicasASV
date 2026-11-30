@@ -18,10 +18,7 @@ class Citas
     {
     }
 
-    /**
-     * Listado paginado con filtros opcionales por query string:
-     * estado, medico_id, paciente_id, desde (Y-m-d), hasta (Y-m-d).
-     */
+    // Lista paginada, filtros opcionales: estado, médico, paciente y fechas
     public function filter(Request $request, Response $response, array $args): Response
     {
         $this->container->get('eloquent');
@@ -234,7 +231,7 @@ class Citas
         return $this->json($response, ['message' => 'Cita eliminada exitosamente.'], 200);
     }
 
-    /** Consulta de citas con nombres de paciente, médico y especialidad. */
+    // Citas con el nombre del paciente, médico y especialidad
     private function consultaBase()
     {
         return CitasModel::query()

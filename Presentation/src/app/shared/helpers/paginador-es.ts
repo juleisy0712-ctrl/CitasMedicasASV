@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { MatPaginatorIntl } from '@angular/material/paginator';
 
-/** Textos del paginador de Angular Material en español. */
+// Paginador en español
 @Injectable()
 export class PaginadorEs extends MatPaginatorIntl {
   override itemsPerPageLabel = 'Filas por página:';

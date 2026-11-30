@@ -13,7 +13,7 @@ final class CitasValidatorTest extends TestCase
 
     protected function setUp(): void
     {
-        // Fecha de referencia fija para que RN-01 no dependa del día en que se ejecutan
+        // Fecha fija para que las pruebas no dependan del día
         $this->validator = new CitasValidator(new \DateTimeImmutable('2026-01-01 08:00:00'));
     }
 
@@ -90,7 +90,7 @@ final class CitasValidatorTest extends TestCase
         ];
     }
 
-    // ---- RN-01: no se puede crear ni reprogramar en el pasado -------------
+    // RN-01: no se puede crear ni reprogramar en el pasado
 
     public function testRejectsAnAppointmentInThePast(): void
     {
@@ -118,7 +118,7 @@ final class CitasValidatorTest extends TestCase
         self::assertSame([], $this->validator->validateUpdate(['fecha_hora' => '2026-03-01 09:00:00']));
     }
 
-    // ---- RN-06: motivo opcional de máximo 500 caracteres ----------------
+    // RN-06: motivo opcional de máximo 500 caracteres
 
     public function testAcceptsAReasonOfExactly500Characters(): void
     {
@@ -144,7 +144,7 @@ final class CitasValidatorTest extends TestCase
         self::assertSame([], $this->validator->validateCreate($appointment));
     }
 
-    // ---- RN-08: formato Y-m-d H:i:s ------------------------------------
+    // RN-08: formato Y-m-d H:i:s
 
     #[DataProvider('invalidDateFormatProvider')]
     public function testRejectsInvalidDateFormats(mixed $value): void
@@ -166,7 +166,7 @@ final class CitasValidatorTest extends TestCase
         ];
     }
 
-    // ---- Cambio de estado ----------------------------------------------
+    // Cambio de estado
 
     #[DataProvider('validStatusProvider')]
     public function testAcceptsValidStatusChanges(string $estado): void
@@ -198,7 +198,7 @@ final class CitasValidatorTest extends TestCase
         ];
     }
 
-    // ---- Filtros del listado paginado -----------------------------------
+    // Filtros del listado paginado
 
     public function testAcceptsAFilterWithoutParameters(): void
     {

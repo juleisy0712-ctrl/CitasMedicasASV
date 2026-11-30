@@ -12,21 +12,11 @@ use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface as RequestHandler;
 use Slim\Psr7\Response as SlimResponse;
 
-/**
- * Verifica que el rol del token (rol_id) esté entre los roles permitidos
- * para la ruta. Si no lo está responde 403.
- *
- * Además deja en la petición los atributos "usuario_id" y "rol_id" tomados
- * del token, para que los controladores verifiquen la pertenencia de los
- * datos sin confiar en ids enviados por el cliente.
- *
- * Uso en routes.php:
- *   $endpoint->get('/ruta', Controlador::class . ':metodo')
- *            ->add(new RoleMiddleware([Roles::ADMIN]));
- */
+// Revisa que el rol del token pueda usar la ruta, si no devuelve 403.
+// También guarda usuario_id y rol_id para usarlos en los controladores.
 final class RoleMiddleware implements MiddlewareInterface
 {
-    /** @param int[] $rolesPermitidos */
+    // roles que pueden entrar a la ruta
     public function __construct(private array $rolesPermitidos)
     {
     }
@@ -51,10 +41,7 @@ final class RoleMiddleware implements MiddlewareInterface
         return $handler->handle($request);
     }
 
-    /**
-     * Decodifica el JWT del encabezado Authorization. La firma y el
-     * vencimiento ya los validó JwtAuthentication en App.php.
-     */
+    // Saco los datos del token (App.php ya validó la firma)
     private function tokenDe(Request $request): ?array
     {
         if (!preg_match('/Bearer\s+(\S+)/i', $request->getHeaderLine('Authorization'), $coincidencia)) {

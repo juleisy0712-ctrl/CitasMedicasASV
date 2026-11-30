@@ -79,8 +79,7 @@ CREATE TABLE citas (
 -- --------------------------------------------------------------------------
 DELIMITER //
 
--- Agendar cita validando RN-01 (no en el pasado), RN-02 (choque del médico)
--- y RN-03 (choque del paciente).
+-- Crear cita: no en el pasado y sin choques de horario (RN-01, RN-02, RN-03)
 CREATE PROCEDURE sp_crear_cita(
     IN p_paciente_id INT,
     IN p_medico_id INT,
@@ -128,8 +127,7 @@ BEGIN
     ORDER BY c.fecha_hora DESC;
 END //
 
--- Citas de un médico. Incluye los datos de contacto del paciente para que el
--- médico los consulte (solo de los pacientes que tienen cita con él).
+-- Citas de un médico, con datos del paciente para "Ver paciente"
 CREATE PROCEDURE sp_obtener_citas_medico(
     IN p_medico_id INT
 )
@@ -165,17 +163,17 @@ INSERT INTO especialidades (id, nombre) VALUES
 
 -- --------------------------------------------------------------------------
 --  Datos de prueba (usuarios y contraseñas en SUPUESTOS.md)
---    admin, soporte          -> Admin123*
---    dr.perez, dra.lopez     -> Medico123*
---    ana.mora, carlos.rojas  -> Paciente123*
+--    admingeneral, laurajimenez -> Admin123*
+--    juanperez, marialopez      -> Medico123*
+--    anamoravargas, carlosrojas -> Paciente123*
 -- --------------------------------------------------------------------------
 INSERT INTO usuarios (id, username, password, rol_id, activo) VALUES
-    (1, 'admin',        '$2y$10$UGv7x5MXZqzr80dZWpr2oOFHWrcT29KxJdrkfHhbCl7NQ1CPfv0jy', 1, 1),
-    (2, 'soporte',      '$2y$10$UGv7x5MXZqzr80dZWpr2oOFHWrcT29KxJdrkfHhbCl7NQ1CPfv0jy', 1, 1),
-    (3, 'dr.perez',     '$2y$10$D0nPEqsdLkSJwUfAD2v/VOglnPzvk60fSGi3M.KL0.8DYldp0wNJO', 2, 1),
-    (4, 'dra.lopez',    '$2y$10$D0nPEqsdLkSJwUfAD2v/VOglnPzvk60fSGi3M.KL0.8DYldp0wNJO', 2, 1),
-    (5, 'ana.mora',     '$2y$10$yiS9MOMqSMii0Y.2IuUP/.in4WIzQygSDjlye3978UNsuZFSfqX6m', 3, 1),
-    (6, 'carlos.rojas', '$2y$10$yiS9MOMqSMii0Y.2IuUP/.in4WIzQygSDjlye3978UNsuZFSfqX6m', 3, 1);
+    (1, 'admingeneral',  '$2y$10$UGv7x5MXZqzr80dZWpr2oOFHWrcT29KxJdrkfHhbCl7NQ1CPfv0jy', 1, 1),
+    (2, 'laurajimenez',  '$2y$10$UGv7x5MXZqzr80dZWpr2oOFHWrcT29KxJdrkfHhbCl7NQ1CPfv0jy', 1, 1),
+    (3, 'juanperez',     '$2y$10$D0nPEqsdLkSJwUfAD2v/VOglnPzvk60fSGi3M.KL0.8DYldp0wNJO', 2, 1),
+    (4, 'marialopez',    '$2y$10$D0nPEqsdLkSJwUfAD2v/VOglnPzvk60fSGi3M.KL0.8DYldp0wNJO', 2, 1),
+    (5, 'anamoravargas', '$2y$10$yiS9MOMqSMii0Y.2IuUP/.in4WIzQygSDjlye3978UNsuZFSfqX6m', 3, 1),
+    (6, 'carlosrojas',   '$2y$10$yiS9MOMqSMii0Y.2IuUP/.in4WIzQygSDjlye3978UNsuZFSfqX6m', 3, 1);
 
 INSERT INTO administradores (id, usuario_id, nombre_completo) VALUES
     (1, 1, 'Administrador General'),
@@ -189,8 +187,7 @@ INSERT INTO pacientes (id, usuario_id, cedula, nombre_completo, fecha_nacimiento
     (1, 5, '111111111', 'Ana Mora Vargas', '1990-05-12', '7000-1111'),
     (2, 6, '222222222', 'Carlos Rojas Solís', '1985-09-30', '7000-2222');
 
--- Citas en distintos estados. Las fechas son relativas al día en que se
--- ejecuta el script para que siempre haya citas futuras y pasadas.
+-- Citas en varios estados, con fechas relativas a hoy para tener pasadas y futuras
 INSERT INTO citas (paciente_id, medico_id, fecha_hora, estado, motivo) VALUES
     (1, 1, TIMESTAMP(CURDATE() + INTERVAL 3 DAY, '09:00:00'),  'Programada', 'Control general'),
     (1, 2, TIMESTAMP(CURDATE() + INTERVAL 5 DAY, '10:30:00'),  'Programada', 'Revisión de un lunar'),
