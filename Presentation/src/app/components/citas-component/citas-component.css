@@ -1,0 +1,26 @@
+.estado {
+  display: inline-block;
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.estado-Programada { background: var(--lila-200); color: var(--lila-700); }
+.estado-Completada { background: var(--verde-200); color: var(--verde-800); }
+.estado-Cancelada  { background: var(--rosa-200); color: var(--rosa-700); }
+
+.motivo {
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mat-mdc-paginator {
+  background: transparent;
+}
+
+.rango {
+  min-width: 18rem;
+}

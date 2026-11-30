@@ -1,8 +1,17 @@
-<h2 mat-dialog-title>
+<h2 mat-dialog-title class="flex items-center gap-2">
     <mat-icon>{{data.icono}}</mat-icon>
+    @if(data.titulo) { <span>{{data.titulo}}</span> }
 </h2>
 <mat-dialog-content>
-    <p>{{data.texto}}</p>
+    @if(data.texto) { <p>{{data.texto}}</p> }
+    @if(data.lineas) {
+        <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
+            @for(linea of data.lineas; track linea.etiqueta) {
+                <dt class="font-semibold">{{linea.etiqueta}}</dt>
+                <dd>{{linea.valor}}</dd>
+            }
+        </dl>
+    }
 </mat-dialog-content>
 <mat-dialog-actions>
     @if(data.textoAceptar) {

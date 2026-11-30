@@ -1,0 +1,61 @@
+<h2 mat-dialog-title class="py-5! text-center font-bold!">{{ titulo }}</h2>
+<mat-divider class="border-2"></mat-divider>
+
+<mat-dialog-content>
+  <form id="frmCita" [formRoot]="frmCita" class="grid gap-4 py-2">
+    <mat-form-field appearance="outline">
+      <mat-label>Paciente</mat-label>
+      <mat-select [value]="objCita().paciente_id || null" (selectionChange)="elegir('paciente_id', $event.value)">
+        @for (paciente of data.pacientes; track paciente.id) {
+          <mat-option [value]="paciente.id">{{ paciente.nombre_completo }}</mat-option>
+        }
+      </mat-select>
+      @if (frmCita.paciente_id().touched() && frmCita.paciente_id().invalid()) {
+        @for (error of frmCita.paciente_id().errors(); track error.kind) {
+          <mat-error>{{ error.message }}</mat-error>
+        }
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Médico</mat-label>
+      <mat-select [value]="objCita().medico_id || null" (selectionChange)="elegir('medico_id', $event.value)">
+        @for (medico of data.medicos; track medico.id) {
+          <mat-option [value]="medico.id">{{ medico.nombre_completo }}</mat-option>
+        }
+      </mat-select>
+      @if (frmCita.medico_id().touched() && frmCita.medico_id().invalid()) {
+        @for (error of frmCita.medico_id().errors(); track error.kind) {
+          <mat-error>{{ error.message }}</mat-error>
+        }
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Fecha y hora</mat-label>
+      <input matInput type="datetime-local" [formField]="frmCita.fecha_hora" />
+      @if (frmCita.fecha_hora().touched() && frmCita.fecha_hora().invalid()) {
+        @for (error of frmCita.fecha_hora().errors(); track error.kind) {
+          <mat-error>{{ error.message }}</mat-error>
+        }
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Motivo (opcional)</mat-label>
+      <textarea matInput rows="3" [formField]="frmCita.motivo"></textarea>
+      <mat-hint align="end">{{ objCita().motivo.length }} / 500</mat-hint>
+      @if (frmCita.motivo().invalid()) {
+        @for (error of frmCita.motivo().errors(); track error.kind) {
+          <mat-error>{{ error.message }}</mat-error>
+        }
+      }
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-divider class="border-2"></mat-divider>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" [mat-dialog-close]="false">Cancelar</button>
+  <button mat-flat-button color="primary" type="submit" form="frmCita" [disabled]="frmCita().invalid()">Guardar</button>
+</mat-dialog-actions>

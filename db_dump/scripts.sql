@@ -128,13 +128,17 @@ BEGIN
     ORDER BY c.fecha_hora DESC;
 END //
 
--- Citas de un médico
+-- Citas de un médico. Incluye los datos de contacto del paciente para que el
+-- médico los consulte (solo de los pacientes que tienen cita con él).
 CREATE PROCEDURE sp_obtener_citas_medico(
     IN p_medico_id INT
 )
 BEGIN
     SELECT c.id, c.paciente_id, c.medico_id, c.fecha_hora, c.estado, c.motivo,
            p.nombre_completo AS paciente,
+           p.cedula AS paciente_cedula,
+           p.fecha_nacimiento AS paciente_fecha_nacimiento,
+           p.telefono AS paciente_telefono,
            m.nombre_completo AS medico, e.nombre AS especialidad
     FROM citas c
     INNER JOIN pacientes p ON c.paciente_id = p.id
