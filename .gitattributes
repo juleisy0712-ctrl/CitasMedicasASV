@@ -1,0 +1,8 @@
+# Estos archivos los leen Docker y MySQL (Linux), por eso siempre con saltos de línea LF.
+# Si Git los pasa a CRLF en Windows, la contraseña queda con un \r y la base no conecta.
+*.sql            text eol=lf
+*.sh             text eol=lf
+*.example        text eol=lf
+*.template       text eol=lf
+Dockerfile       text eol=lf
+Caddyfile        text eol=lf
