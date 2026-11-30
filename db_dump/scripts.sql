@@ -186,8 +186,8 @@ INSERT INTO medicos (id, usuario_id, especialidad_id, nombre_completo, licencia,
     (2, 4, 2, 'Dra. María López Brenes', 'LIC67890', '8888-5678');
 
 INSERT INTO pacientes (id, usuario_id, cedula, nombre_completo, fecha_nacimiento, telefono) VALUES
-    (1, 5, '1-1111-1111', 'Ana Mora Vargas', '1990-05-12', '7000-1111'),
-    (2, 6, '2-2222-2222', 'Carlos Rojas Solís', '1985-09-30', '7000-2222');
+    (1, 5, '111111111', 'Ana Mora Vargas', '1990-05-12', '7000-1111'),
+    (2, 6, '222222222', 'Carlos Rojas Solís', '1985-09-30', '7000-2222');
 
 -- Citas en distintos estados. Las fechas son relativas al día en que se
 -- ejecuta el script para que siempre haya citas futuras y pasadas.

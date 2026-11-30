@@ -1,1 +1,90 @@
-<p>paciente-component works!</p>
+<mat-card class="tarjeta m-4" appearance="outlined">
+<div class="p-6">
+  <mat-card-header class="tarjeta-titulo h-13 justify-center">
+    <mat-card-title class="font-extrabold! text-[1.5rem]!">Catálogo Pacientes</mat-card-title>
+  </mat-card-header>
+
+  <mat-card-content class="relative overflow-x-auto sm:rounded-lg">
+    <mat-expansion-panel [expanded]="panelFilterState()" hideToggle (opened)="panelFilterState.set(true)"
+      (closed)="onFilterClose()" class="mb-2! mt-2!">
+      <mat-expansion-panel-header>
+        <mat-panel-title> Filtrar - Click para {{ panelFilterState() ? 'cerrar' : 'abrir' }} </mat-panel-title>
+      </mat-expansion-panel-header>
+      <div class="flex flex-wrap gap-3">
+        <mat-form-field>
+          <mat-label>Nombre</mat-label>
+          <input matInput [formField]="frmFilter.nombre" (input)="onFilterChange()">
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Cédula</mat-label>
+          <input matInput [formField]="frmFilter.cedula" (input)="onFilterChange()">
+        </mat-form-field>
+      </div>
+    </mat-expansion-panel>
+
+    <table mat-table [dataSource]="dataSource()" class="mat-shadow-2">
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef> id. </th>
+        <td mat-cell *matCellDef="let paciente"> {{ paciente.id }} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="cedula">
+        <th mat-header-cell *matHeaderCellDef> Cédula </th>
+        <td mat-cell *matCellDef="let paciente"> {{ paciente.cedula }} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="nombre_completo">
+        <th mat-header-cell *matHeaderCellDef> Nombre Completo </th>
+        <td mat-cell *matCellDef="let paciente"> {{ paciente.nombre_completo }} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="fecha_nacimiento">
+        <th mat-header-cell *matHeaderCellDef> Fecha de nacimiento </th>
+        <td mat-cell *matCellDef="let paciente"> {{ paciente.fecha_nacimiento }} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="telefono">
+        <th mat-header-cell *matHeaderCellDef> Teléfono </th>
+        <td mat-cell *matCellDef="let paciente"> {{ paciente.telefono || '—' }} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="botonera">
+        <th mat-header-cell *matHeaderCellDef style="text-align: center;">
+          <button (click)="onCreate()" class="btn-accion btn-agregar mx-auto" matTooltip="Nuevo paciente">
+            <mat-icon class="font-bold!">add</mat-icon>
+          </button>
+        </th>
+        <td mat-cell *matCellDef="let paciente">
+          <div class="flex gap-1 justify-center">
+            <button (click)="onInfo(paciente.id)" class="btn-accion btn-info" matTooltip="Ver detalle">
+              <mat-icon>info</mat-icon></button>
+            <button (click)="onEdit(paciente.id)" class="btn-accion btn-editar" matTooltip="Modificar">
+              <mat-icon>edit</mat-icon></button>
+            <button (click)="onDelete(paciente)" class="btn-accion btn-eliminar" matTooltip="Eliminar">
+              <mat-icon>delete</mat-icon></button>
+          </div>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell p-4 text-center" [attr.colspan]="displayedColumns.length">
+          {{ srvPaciente.pacientes.isLoading() ? 'Cargando...' : 'No hay pacientes para mostrar' }}
+        </td>
+      </tr>
+    </table>
+
+    <mat-paginator [length]="total()" [pageIndex]="pageIndex()" [pageSize]="pageSize()"
+      [pageSizeOptions]="[5, 10, 20]" (page)="onPage($event)" showFirstLastButtons
+      aria-label="Seleccionar página de pacientes">
+    </mat-paginator>
+  </mat-card-content>
+</div>
+  <mat-card-footer class="flex justify-end p-3">
+    <button matFab extended (click)="toggleFilterPanel()" class="mr-2">
+      {{ panelFilterState() ? 'Ocultar filtro' : 'Filtrar' }}
+      <mat-icon>filter_list</mat-icon></button>
+    <button matFab extended (click)="onPrint()">Imprimir <mat-icon>printer</mat-icon></button>
+  </mat-card-footer>
+</mat-card>
