@@ -20,13 +20,25 @@ export class AuthService {
   private readonly router = inject(Router);
   public userActualS = signal(this.userActual);
   public sesionActiva = signal(this.isLoggedIn());
+  // Nombre completo del médico, paciente o administrativo (GET /usuarios/perfil)
+  public nombreCompleto = signal('');
   private timerExp?: ReturnType<typeof setTimeout>;
 
   constructor() {
     // al recargar la página con una sesión vigente, reprogramar el cierre
     if (this.isLoggedIn()) {
       this.programarCierre();
+      // setTimeout: no hacer peticiones mientras el servicio se construye
+      setTimeout(() => this.cargarPerfil());
     }
+  }
+
+  private cargarPerfil() {
+    this.http.get<{ data: { nombre_completo: string | null } }>(`${environment.servidor}/usuarios/perfil`)
+      .subscribe({
+        next: (r) => this.nombreCompleto.set(r.data?.nombre_completo ?? ''),
+        error: () => this.nombreCompleto.set(''),
+      });
   }
 
   private programarCierre() {
@@ -74,6 +86,7 @@ export class AuthService {
     //actualizar datos globales para usuario y rol
     this.userActualS.set(this.userActual);
     this.sesionActiva.set(true);
+    this.cargarPerfil();
     //programar el cierre de sesión al vencer el token
     this.programarCierre();
   }
@@ -86,6 +99,7 @@ export class AuthService {
     //limpiar datos globales para usuario y rol
     this.userActualS.set(this.userActual);
     this.sesionActiva.set(false);
+    this.nombreCompleto.set('');
 
     //navegar a la página de login
     this.router.navigate(['/login']);

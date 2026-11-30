@@ -29,12 +29,11 @@
             
             <mat-nav-list>
                 <div class="usuario">
-                    <div class="usuario-nombre">{{authService.userActualS().username}}</div>
+                    <div class="usuario-nombre">{{authService.nombreCompleto() || authService.userActualS().username}}</div>
                     <div class="usuario-rol">{{nombreRol()}}</div>
                 </div>
                 
                 @for(item of menuItems(); track item.label) {
-                    <!--mat-list-item [hidden]="!item.rol.includes(this.authService.userActualS().rol)"-->
                     <mat-list-item [routerLink]="item.route" routerLinkActive="activo"
                         (click)="isMobile() && sidenav.close()">
                         <a class="enlace-menu">

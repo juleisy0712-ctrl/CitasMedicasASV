@@ -14,6 +14,7 @@ import { MatListModule } from '@angular/material/list';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatTableModule } from '@angular/material/table';
 import { AuthService } from './shared/services/auth.service';
+import { Roles } from './shared/models/roles';
 
 type MenuItem = {
   label : string;
@@ -49,13 +50,17 @@ export class App {
   protected readonly nombreRol = computed(() =>
     ({1: 'Administrador', 2: 'Médico', 3: 'Paciente'} as Record<number, string>)[this.authService.userActualS().rol_id] ?? ''
   );
-  menuItems = signal<MenuItem[]>([
-    {label: 'Inicio', icon: 'home', route:'home', rol :[0, 1 , 2, 3]},
-    {label: 'Medicos', icon: 'group', route:'medico', rol : [0, 1, 3]},
-    {label: 'Pacientes', icon: 'person', route:'paciente', rol :[0, 1]},
-    {label: 'Nueva Cita', icon: 'calendar_month', route:'cita', rol :[0, 1]},
-    {label: 'Cancelar Cita', icon: 'event_busy', route: 'cancelarcita', rol: [0, 1, 2]}
-  ]);
+  private readonly todosLosItems: MenuItem[] = [
+    {label: 'Inicio', icon: 'home', route: 'home', rol: [Roles.Admin, Roles.Medico, Roles.Paciente]},
+    {label: 'Citas', icon: 'calendar_month', route: 'citas', rol: [Roles.Admin, Roles.Medico, Roles.Paciente]},
+    {label: 'Médicos', icon: 'stethoscope', route: 'medico', rol: [Roles.Admin]},
+    {label: 'Pacientes', icon: 'person', route: 'paciente', rol: [Roles.Admin]},
+    {label: 'Administrativos', icon: 'admin_panel_settings', route: 'admin', rol: [Roles.Admin]},
+  ];
+  // Solo las opciones que corresponden al rol del usuario
+  menuItems = computed(() =>
+    this.todosLosItems.filter(item => item.rol.includes(this.authService.userActualS().rol_id))
+  );
   @HostListener("window:beforeunload") unloadHandler() {
     this.loggout()
   }
