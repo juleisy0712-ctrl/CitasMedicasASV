@@ -66,6 +66,36 @@ final class PacienteValidatorTest extends TestCase
         ];
     }
 
+    public function testRejectsAFutureBirthDate(): void
+    {
+        $patient = $this->validPatient();
+        $patient['fecha_nacimiento'] = date('Y-m-d', strtotime('+1 day'));
+
+        self::assertArrayHasKey('fecha_nacimiento', $this->validator->validate($patient));
+    }
+
+    public function testAcceptsAValidPartialUpdate(): void
+    {
+        self::assertSame([], $this->validator->validateUpdate(['telefono' => '8888-9999']));
+    }
+
+    #[DataProvider('invalidUpdateProvider')]
+    public function testRejectsInvalidUpdates(array $data, string $field): void
+    {
+        self::assertArrayHasKey($field, $this->validator->validateUpdate($data));
+    }
+
+    public static function invalidUpdateProvider(): array
+    {
+        return [
+            'empty update' => [[], 'body'],
+            'invalid ID number' => [['cedula' => '123'], 'cedula'],
+            'future birth date' => [['fecha_nacimiento' => '2999-01-01'], 'fecha_nacimiento'],
+            'username cannot change here' => [['username' => 'maria1234'], 'username'],
+            'password cannot change here' => [['password' => 'Clave123#'], 'password'],
+        ];
+    }
+
     private function validPatient(): array
     {
         return [
